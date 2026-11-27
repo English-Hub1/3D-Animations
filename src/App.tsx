@@ -69,6 +69,25 @@ import {
   createTriviaChallengeImageWidget,
   type TriviaChallengeImageController,
 } from '../trivia-challenge-3d-widget/trivia-challenge-image-widget.js';
+import {
+  createTriviaRumbleElite3DWidget,
+  type TriviaRumbleElite3DController,
+  type TriviaRumbleMotionMode,
+} from '../trivia-rumble-elite-3d-widget/trivia-rumble-elite-3d.js';
+import {
+  createTriviaRumbleEliteImageWidget,
+  type TriviaRumbleEliteImageController,
+} from '../trivia-rumble-elite-3d-widget/trivia-rumble-elite-image-widget.js';
+import {
+  createZoomControls3DWidget,
+  type ZoomButtonId,
+  type ZoomControls3DController,
+  type ZoomControlsMotionMode,
+} from '../zoom-controls-3d-widget/zoom-controls-3d.js';
+import {
+  createZoomControlsImageWidget,
+  type ZoomControlsImageController,
+} from '../zoom-controls-3d-widget/zoom-controls-image-widget.js';
 import { PackageDrawer } from './components/PackageDrawer';
 import {
   downloadWidgetFolderZip,
@@ -76,7 +95,9 @@ import {
   SGSS_BADGE_IMAGE_URL,
   SUPPORT_BADGE_IMAGE_URL,
   TRIVIA_CHALLENGE_BADGE_IMAGE_URL,
+  TRIVIA_RUMBLE_BADGE_IMAGE_URL,
   VOLUME_BADGE_IMAGE_URL,
+  ZOOM_CONTROLS_BADGE_IMAGE_URL,
   type WidgetPackageId,
 } from './utils/exportWidgetZip';
 
@@ -117,8 +138,23 @@ const CHALLENGE_MOTIONS: { id: TriviaChallengeMotionMode; label: string }[] = [
   { id: 'tilt', label: 'Tilt' },
 ];
 
+const RUMBLE_MOTIONS: { id: TriviaRumbleMotionMode; label: string }[] = [
+  { id: 'blaze', label: 'Blaze' },
+  { id: 'rumble', label: 'Rumble' },
+  { id: 'wave', label: 'Wave' },
+  { id: 'pulse', label: 'Pulse' },
+  { id: 'tilt', label: 'Tilt' },
+];
+
+const ZOOM_MOTIONS: { id: ZoomControlsMotionMode; label: string }[] = [
+  { id: 'float', label: 'Float' },
+  { id: 'pulse', label: 'Pulse' },
+  { id: 'orbit', label: 'Orbit' },
+  { id: 'tilt', label: 'Tilt' },
+];
+
 export default function App() {
-  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('triviaChallenge');
+  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('zoomControls');
   const [viewMode, setViewMode] = useState<ViewMode>('3d');
 
   // Volume 3D state
@@ -166,6 +202,21 @@ export default function App() {
     null,
   );
 
+  // TRIVIA RUMBLE ELITE 3D state
+  const [rumbleMotion, setRumbleMotion] = useState<TriviaRumbleMotionMode>('blaze');
+  const [rumbleSpeed, setRumbleSpeed] = useState<number>(1.0);
+  const [rumbleIntensity, setRumbleIntensity] = useState<number>(1.0);
+  const [rumbleScale, setRumbleScale] = useState<number>(1.0);
+  const [lastRumbleChar, setLastRumbleChar] = useState<string | null>(null);
+
+  // Zoom Controls 3D state
+  const [zoomLevel, setZoomLevel] = useState<number>(100);
+  const [zoomMotion, setZoomMotion] = useState<ZoomControlsMotionMode>('float');
+  const [zoomSpeed, setZoomSpeed] = useState<number>(1.0);
+  const [zoomIntensity, setZoomIntensity] = useState<number>(1.0);
+  const [zoomScale, setZoomScale] = useState<number>(1.0);
+  const [hoveredZoomBtn, setHoveredZoomBtn] = useState<ZoomButtonId | null>(null);
+
   // Shared UI state
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [packageOpen, setPackageOpen] = useState<boolean>(false);
@@ -189,12 +240,21 @@ export default function App() {
   const triviaImageRef = useRef<TriviaResultImageController | null>(null);
   const challengeWidgetRef = useRef<TriviaChallenge3DController | null>(null);
   const challengeImageRef = useRef<TriviaChallengeImageController | null>(null);
+  const rumbleWidgetRef = useRef<TriviaRumbleElite3DController | null>(null);
+  const rumbleImageRef = useRef<TriviaRumbleEliteImageController | null>(null);
+  const zoomWidgetRef = useRef<ZoomControls3DController | null>(null);
+  const zoomImageRef = useRef<ZoomControlsImageController | null>(null);
 
   const volumeRef = useRef(volume);
   volumeRef.current = volume;
+  const zoomLevelRef = useRef(zoomLevel);
+  zoomLevelRef.current = zoomLevel;
 
   const isDarkTheme =
-    activeWidget === 'triviaChallenge' || activeWidget === 'music' || activeWidget === 'trivia';
+    activeWidget === 'triviaRumble' ||
+    activeWidget === 'triviaChallenge' ||
+    activeWidget === 'music' ||
+    activeWidget === 'trivia';
 
   // Mount Three.js 3D Widget for the active subject
   useEffect(() => {
@@ -203,6 +263,33 @@ export default function App() {
     if (!mount) return;
 
     setContextLost(false);
+
+    if (activeWidget === 'zoomControls') {
+      const zController = createZoomControls3DWidget(mount, {
+        initialZoom: zoomLevelRef.current,
+        minZoom: 50,
+        maxZoom: 200,
+        step: 15,
+        motionMode: zoomMotion,
+        speed: zoomSpeed,
+        intensity: zoomIntensity,
+        background: '#dde1e8',
+        showStudioFloor: true,
+        enableOrbit: true,
+        enableSoundFeedback: true,
+        masterVolume: volumeRef.current,
+        onChange: (pct) => setZoomLevel(pct),
+        onHoverButton: (btn) => setHoveredZoomBtn(btn),
+        onContextLost: (lost) => setContextLost(lost),
+      });
+      zoomWidgetRef.current = zController;
+
+      return () => {
+        zController.destroy();
+        zoomWidgetRef.current = null;
+        setHoveredZoomBtn(null);
+      };
+    }
 
     if (activeWidget === 'volume') {
       const controller = createVolume3DWidget(mount, {
@@ -267,6 +354,28 @@ export default function App() {
         supController.destroy();
         supportWidgetRef.current = null;
         setLastSupportLetter(null);
+      };
+    }
+
+    if (activeWidget === 'triviaRumble') {
+      const rumbleController = createTriviaRumbleElite3DWidget(mount, {
+        motionMode: rumbleMotion,
+        speed: rumbleSpeed,
+        intensity: rumbleIntensity,
+        background: '#05070e',
+        showStudioFloor: true,
+        enableOrbit: true,
+        enableSoundFeedback: true,
+        masterVolume: volumeRef.current,
+        onLetterClick: (ch) => setLastRumbleChar(ch),
+        onContextLost: (lost) => setContextLost(lost),
+      });
+      rumbleWidgetRef.current = rumbleController;
+
+      return () => {
+        rumbleController.destroy();
+        rumbleWidgetRef.current = null;
+        setLastRumbleChar(null);
       };
     }
 
@@ -348,6 +457,27 @@ export default function App() {
     const mount = imageMountRef.current;
     if (!mount) return;
 
+    if (activeWidget === 'zoomControls') {
+      const zImgCtrl = createZoomControlsImageWidget(mount, {
+        imageSrc: ZOOM_CONTROLS_BADGE_IMAGE_URL,
+        initialZoom: zoomLevelRef.current,
+        minZoom: 50,
+        maxZoom: 200,
+        step: 15,
+        motionMode: zoomMotion,
+        speed: zoomSpeed,
+        intensity: zoomIntensity,
+        masterVolume: volumeRef.current,
+        enableSoundFeedback: true,
+        onChange: (pct) => setZoomLevel(pct),
+      });
+      zoomImageRef.current = zImgCtrl;
+      return () => {
+        zImgCtrl.destroy();
+        zoomImageRef.current = null;
+      };
+    }
+
     if (activeWidget === 'volume') {
       const ctrl = createImageVolumeWidget(mount, {
         imageSrc: VOLUME_BADGE_IMAGE_URL,
@@ -390,6 +520,22 @@ export default function App() {
       return () => {
         supImgCtrl.destroy();
         supportImageRef.current = null;
+      };
+    }
+
+    if (activeWidget === 'triviaRumble') {
+      const rImgCtrl = createTriviaRumbleEliteImageWidget(mount, {
+        imageSrc: TRIVIA_RUMBLE_BADGE_IMAGE_URL,
+        motionMode: rumbleMotion,
+        speed: rumbleSpeed,
+        intensity: rumbleIntensity,
+        masterVolume: volumeRef.current,
+        enableSoundFeedback: true,
+      });
+      rumbleImageRef.current = rImgCtrl;
+      return () => {
+        rImgCtrl.destroy();
+        rumbleImageRef.current = null;
       };
     }
 
@@ -522,6 +668,36 @@ export default function App() {
   }, [challengeIntensity]);
 
   useEffect(() => {
+    rumbleWidgetRef.current?.setMotionMode(rumbleMotion);
+    rumbleImageRef.current?.setMotionMode(rumbleMotion);
+  }, [rumbleMotion]);
+
+  useEffect(() => {
+    rumbleWidgetRef.current?.setSpeed(rumbleSpeed);
+    rumbleImageRef.current?.setSpeed(rumbleSpeed);
+  }, [rumbleSpeed]);
+
+  useEffect(() => {
+    rumbleWidgetRef.current?.setIntensity(rumbleIntensity);
+    rumbleImageRef.current?.setIntensity(rumbleIntensity);
+  }, [rumbleIntensity]);
+
+  useEffect(() => {
+    zoomWidgetRef.current?.setMotionMode(zoomMotion);
+    zoomImageRef.current?.setMotionMode(zoomMotion);
+  }, [zoomMotion]);
+
+  useEffect(() => {
+    zoomWidgetRef.current?.setSpeed(zoomSpeed);
+    zoomImageRef.current?.setSpeed(zoomSpeed);
+  }, [zoomSpeed]);
+
+  useEffect(() => {
+    zoomWidgetRef.current?.setIntensity(zoomIntensity);
+    zoomImageRef.current?.setIntensity(zoomIntensity);
+  }, [zoomIntensity]);
+
+  useEffect(() => {
     sgssWidgetRef.current?.setMasterVolume(volume);
     sgssImageRef.current?.setMasterVolume(volume);
     supportWidgetRef.current?.setMasterVolume(volume);
@@ -530,6 +706,10 @@ export default function App() {
     triviaWidgetRef.current?.setMasterVolume(volume);
     challengeWidgetRef.current?.setMasterVolume(volume);
     challengeImageRef.current?.setMasterVolume(volume);
+    rumbleWidgetRef.current?.setMasterVolume(volume);
+    rumbleImageRef.current?.setMasterVolume(volume);
+    zoomWidgetRef.current?.setMasterVolume(volume);
+    zoomImageRef.current?.setMasterVolume(volume);
   }, [volume]);
 
   // Stop active audio loops when switching away
@@ -639,6 +819,8 @@ export default function App() {
     musicWidgetRef.current?.resetCamera();
     triviaWidgetRef.current?.resetCamera();
     challengeWidgetRef.current?.resetCamera();
+    rumbleWidgetRef.current?.resetCamera();
+    zoomWidgetRef.current?.resetCamera();
   }, []);
 
   const handleDownloadZip = useCallback(
@@ -657,49 +839,67 @@ export default function App() {
   );
 
   const activeFolderZipLabel =
-    activeWidget === 'triviaChallenge'
-      ? 'Download Trivia Monitor (.zip)'
-      : activeWidget === 'trivia'
-        ? 'Download Trivia Folder (.zip)'
-        : activeWidget === 'music'
-          ? 'Download Music Folder (.zip)'
-          : activeWidget === 'support'
-            ? 'Download Support Folder (.zip)'
-            : activeWidget === 'sgss'
-              ? 'Download SGSS Folder (.zip)'
-              : 'Download Volume Folder (.zip)';
+    activeWidget === 'zoomControls'
+      ? 'Download Zoom 3D (.zip)'
+      : activeWidget === 'triviaRumble'
+        ? 'Download Rumble 3D (.zip)'
+        : activeWidget === 'triviaChallenge'
+          ? 'Download Trivia Monitor (.zip)'
+          : activeWidget === 'trivia'
+            ? 'Download Trivia Folder (.zip)'
+            : activeWidget === 'music'
+              ? 'Download Music Folder (.zip)'
+              : activeWidget === 'support'
+                ? 'Download Support Folder (.zip)'
+                : activeWidget === 'sgss'
+                  ? 'Download SGSS Folder (.zip)'
+                  : 'Download Volume Folder (.zip)';
 
   const fallbackImage =
-    activeWidget === 'triviaChallenge'
-      ? TRIVIA_CHALLENGE_BADGE_IMAGE_URL
-      : activeWidget === 'music'
-        ? MUSIC_BADGE_IMAGE_URL
-        : activeWidget === 'support'
-          ? SUPPORT_BADGE_IMAGE_URL
-          : activeWidget === 'sgss'
-            ? SGSS_BADGE_IMAGE_URL
-            : VOLUME_BADGE_IMAGE_URL;
+    activeWidget === 'zoomControls'
+      ? ZOOM_CONTROLS_BADGE_IMAGE_URL
+      : activeWidget === 'triviaRumble'
+        ? TRIVIA_RUMBLE_BADGE_IMAGE_URL
+        : activeWidget === 'triviaChallenge'
+          ? TRIVIA_CHALLENGE_BADGE_IMAGE_URL
+          : activeWidget === 'music'
+            ? MUSIC_BADGE_IMAGE_URL
+            : activeWidget === 'support'
+              ? SUPPORT_BADGE_IMAGE_URL
+              : activeWidget === 'sgss'
+                ? SGSS_BADGE_IMAGE_URL
+                : VOLUME_BADGE_IMAGE_URL;
 
   const hoverInstruction =
-    activeWidget === 'triviaChallenge'
-      ? lastChallengePick?.letter
-        ? `Selected ${lastChallengePick.letter}: ${lastChallengePick.text} (${lastChallengePick.isCorrect ? 'Correct!' : 'Incorrect'}) · Drag to orbit`
-        : 'Click A, B, C, or D directly on the 3D monitor · Drag to orbit · Switch motion modes below'
-      : activeWidget === 'trivia'
-        ? 'Simulate a Correct or Incorrect trivia selection below · Click plaque for chime & sparkle burst'
-        : activeWidget === 'volume'
-          ? hoveredZone
-            ? ZONE_LABELS[hoveredZone] ?? 'Click to adjust volume'
-            : 'Click speaker, waves, or plate to adjust volume · Drag to orbit'
-          : activeWidget === 'sgss'
-            ? lastSgssLetter
-              ? `Triggered "${lastSgssLetter}" harmonic ripple · Click any letter or drag to orbit`
-              : 'Click any 3D letter for ripple & chord · Drag to orbit'
-            : activeWidget === 'support'
-              ? lastSupportLetter
-                ? `Triggered "${lastSupportLetter}" ripple · Switch between 8 live motions below`
-                : 'Click plaque for ripple & chime · Move pointer for Tilt mode · Drag to orbit'
-              : 'Play Demo Song or load an MP3/WAV below · Motion speed scales live with song loudness';
+    activeWidget === 'zoomControls'
+      ? hoveredZoomBtn === 'zoom-in'
+        ? 'Zoom In (i+ Button · Click to zoom in (+15%)'
+        : hoveredZoomBtn === 'zoom-out'
+          ? 'Zoom Out (i- Button · Click to zoom out (-15%)'
+          : 'Click (i+ to Zoom In or (i- to Zoom Out · Drag to orbit · Resize below'
+      : activeWidget === 'triviaRumble'
+        ? lastRumbleChar
+          ? `Ignited "${lastRumbleChar}" blue-flame flare · Click any letter or drag to orbit`
+          : 'Click any forged gold 3D letter for blue-flame flare & bass chime · Drag to orbit'
+        : activeWidget === 'triviaChallenge'
+          ? lastChallengePick?.letter
+            ? `Selected ${lastChallengePick.letter}: ${lastChallengePick.text} (${lastChallengePick.isCorrect ? 'Correct!' : 'Incorrect'}) · Drag to orbit`
+            : 'Click A, B, C, or D directly on the 3D monitor · Drag to orbit · Switch motion modes below'
+          : activeWidget === 'trivia'
+            ? 'Simulate a Correct or Incorrect trivia selection below · Click plaque for chime & sparkle burst'
+            : activeWidget === 'volume'
+              ? hoveredZone
+                ? ZONE_LABELS[hoveredZone] ?? 'Click to adjust volume'
+                : 'Click speaker, waves, or plate to adjust volume · Drag to orbit'
+              : activeWidget === 'sgss'
+                ? lastSgssLetter
+                  ? `Triggered "${lastSgssLetter}" harmonic ripple · Click any letter or drag to orbit`
+                  : 'Click any 3D letter for ripple & chord · Drag to orbit'
+                : activeWidget === 'support'
+                  ? lastSupportLetter
+                    ? `Triggered "${lastSupportLetter}" ripple · Switch between 8 live motions below`
+                    : 'Click plaque for ripple & chime · Move pointer for Tilt mode · Drag to orbit'
+                  : 'Play Demo Song or load an MP3/WAV below · Motion speed scales live with song loudness';
 
   const formatTitleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -730,12 +930,14 @@ export default function App() {
 
         <nav
           aria-label="Workspace navigation"
-          className={`hidden lg:flex items-center gap-5 text-sm font-medium ${
+          className={`hidden lg:flex items-center gap-4 text-sm font-medium ${
             isDarkTheme ? 'text-slate-400' : 'text-slate-600'
           }`}
         >
           {(
             [
+              { id: 'zoomControls', label: 'Zoom 3D' },
+              { id: 'triviaRumble', label: 'Rumble Elite' },
               { id: 'triviaChallenge', label: 'Challenge 3D' },
               { id: 'trivia', label: 'Trivia 3D' },
               { id: 'music', label: 'Music Pulse' },
@@ -818,9 +1020,13 @@ export default function App() {
             <div
               className="flex h-full w-full items-center justify-center transition-transform duration-200"
               style={
-                activeWidget === 'triviaChallenge'
-                  ? { transform: `scale(${challengeScale.toFixed(2)})` }
-                  : undefined
+                activeWidget === 'zoomControls'
+                  ? { transform: `scale(${zoomScale.toFixed(2)})` }
+                  : activeWidget === 'triviaRumble'
+                    ? { transform: `scale(${rumbleScale.toFixed(2)})` }
+                    : activeWidget === 'triviaChallenge'
+                      ? { transform: `scale(${challengeScale.toFixed(2)})` }
+                      : undefined
               }
             >
               <div
@@ -836,9 +1042,13 @@ export default function App() {
               ref={imageMountRef}
               className="h-full w-full max-w-3xl transition-transform duration-200"
               style={
-                activeWidget === 'triviaChallenge'
-                  ? { transform: `scale(${challengeScale.toFixed(2)})` }
-                  : undefined
+                activeWidget === 'zoomControls'
+                  ? { transform: `scale(${zoomScale.toFixed(2)})` }
+                  : activeWidget === 'triviaRumble'
+                    ? { transform: `scale(${rumbleScale.toFixed(2)})` }
+                    : activeWidget === 'triviaChallenge'
+                      ? { transform: `scale(${challengeScale.toFixed(2)})` }
+                      : undefined
               }
             />
           </div>
@@ -847,6 +1057,24 @@ export default function App() {
         {/* Mobile Mode Switch Strip */}
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 lg:hidden">
           <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[#12161f]/95 p-1 text-xs text-slate-200 border border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveWidget('zoomControls')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'zoomControls' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Zoom
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveWidget('triviaRumble')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'triviaRumble' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Rumble
+            </button>
             <button
               type="button"
               onClick={() => setActiveWidget('triviaChallenge')}
@@ -922,19 +1150,43 @@ export default function App() {
           >
             {viewMode === '3d'
               ? hoverInstruction
-              : activeWidget === 'triviaChallenge'
-                ? 'Move pointer for 3D parallax · Click monitor for chime & bounce · Resize below'
-                : activeWidget === 'trivia'
-                  ? 'Switch Correct / Incorrect or entrance motion below to test the 2.5D card'
-                  : activeWidget === 'volume'
-                    ? 'Click main speaker (+10%), wave arcs (35/70/100%), or small speaker (-10%)'
-                    : activeWidget === 'music'
-                      ? 'Play Demo Song or load an audio track · Image speed & glow scale with loudness'
-                      : 'Move pointer for 3D parallax · Click badge for harmonic bounce'}
+              : activeWidget === 'zoomControls'
+                ? 'Click left (i+ to Zoom In or right (i- to Zoom Out · Move pointer for 3D parallax'
+                : activeWidget === 'triviaRumble'
+                  ? 'Move pointer for 3D parallax · Click image for blue-flame flare · Resize below'
+                  : activeWidget === 'triviaChallenge'
+                    ? 'Move pointer for 3D parallax · Click monitor for chime & bounce · Resize below'
+                    : activeWidget === 'trivia'
+                      ? 'Switch Correct / Incorrect or entrance motion below to test the 2.5D card'
+                      : activeWidget === 'volume'
+                        ? 'Click main speaker (+10%), wave arcs (35/70/100%), or small speaker (-10%)'
+                        : activeWidget === 'music'
+                          ? 'Play Demo Song or load an audio track · Image speed & glow scale with loudness'
+                          : 'Move pointer for 3D parallax · Click badge for harmonic bounce'}
           </div>
 
           <div className="rounded-xl border border-white/10 bg-[#12161f]/95 px-4 py-2.5 text-right text-white shadow-md">
-            {activeWidget === 'triviaChallenge' ? (
+            {activeWidget === 'zoomControls' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  Zoom Controls 3D · {formatTitleCase(zoomMotion)}
+                </div>
+                <div className="font-mono text-base font-semibold tracking-tight text-amber-300 tabular-nums">
+                  Zoom {zoomLevel}% · Size {Math.round(zoomScale * 100)}%
+                </div>
+              </>
+            ) : activeWidget === 'triviaRumble' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  TRIVIA RUMBLE ELITE · {formatTitleCase(rumbleMotion)}
+                </div>
+                <div className="font-display text-base font-semibold tracking-tight text-amber-300">
+                  {lastRumbleChar
+                    ? `Ignited "${lastRumbleChar}" · Size ${Math.round(rumbleScale * 100)}%`
+                    : `Size ${Math.round(rumbleScale * 100)}% · Live Blue Fire`}
+                </div>
+              </>
+            ) : activeWidget === 'triviaChallenge' ? (
               <>
                 <div className="text-[11px] font-medium text-slate-400">
                   SGSS Trivia Monitor · {formatTitleCase(challengeMotion)}
@@ -1029,7 +1281,339 @@ export default function App() {
             </button>
           </div>
 
-          {activeWidget === 'triviaChallenge' ? (
+          {activeWidget === 'zoomControls' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="Zoom controls motion presets"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    {ZOOM_MOTIONS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setZoomMotion(m.id)}
+                        className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          zoomMotion === m.id
+                            ? 'bg-sky-500 text-slate-950 font-semibold'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setZoomScale((s) => Math.max(0.5, Number((s - 0.15).toFixed(2))))
+                      }
+                      title="Make smaller (zoom-controls-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Minus className="h-3 w-3" aria-hidden="true" />
+                      Smaller
+                    </button>
+                    <span className="px-1.5 font-mono text-xs text-sky-400 tabular-nums">
+                      {Math.round(zoomScale * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setZoomScale((s) => Math.min(1.45, Number((s + 0.15).toFixed(2))))
+                      }
+                      title="Make bigger (zoom-controls-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                      Bigger
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    role="group"
+                    aria-label="Render mode"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('3d')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === '3d'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      3D WebGL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('image')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === 'image'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      2.5D Image
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      zoomWidgetRef.current?.triggerZoomIn();
+                      zoomImageRef.current?.triggerZoomIn();
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                  >
+                    <Plus className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                    Zoom In
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      zoomWidgetRef.current?.triggerZoomOut();
+                      zoomImageRef.current?.triggerZoomOut();
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                  >
+                    <Minus className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    Zoom Out
+                  </button>
+
+                  {viewMode === '3d' && (
+                    <button
+                      type="button"
+                      onClick={handleResetCamera}
+                      title="Reset 3D camera angle"
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reset View
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 border-t border-white/10 pt-2.5">
+                <div className="flex flex-1 items-center gap-3 min-w-[200px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Speed
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.4}
+                    step={0.1}
+                    value={zoomSpeed}
+                    aria-label="Zoom button motion speed"
+                    onChange={(e) => setZoomSpeed(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((zoomSpeed - 0.3) / 2.1) * 100}%, #334155 ${((zoomSpeed - 0.3) / 2.1) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-10 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {zoomSpeed.toFixed(1)}x
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center gap-3 min-w-[200px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Intensity
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.0}
+                    step={0.1}
+                    value={zoomIntensity}
+                    aria-label="Zoom button motion intensity"
+                    onChange={(e) => setZoomIntensity(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((zoomIntensity - 0.3) / 1.7) * 100}%, #334155 ${((zoomIntensity - 0.3) / 1.7) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-10 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {zoomIntensity.toFixed(1)}x
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'triviaRumble' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="Trivia Rumble Elite motion presets"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    {RUMBLE_MOTIONS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setRumbleMotion(m.id)}
+                        className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          rumbleMotion === m.id
+                            ? 'bg-sky-500 text-slate-950 font-semibold'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRumbleScale((s) => Math.max(0.5, Number((s - 0.15).toFixed(2))))
+                      }
+                      title="Make smaller (trivia-rumble-elite-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Minus className="h-3 w-3" aria-hidden="true" />
+                      Smaller
+                    </button>
+                    <span className="px-1.5 font-mono text-xs text-sky-400 tabular-nums">
+                      {Math.round(rumbleScale * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRumbleScale((s) => Math.min(1.45, Number((s + 0.15).toFixed(2))))
+                      }
+                      title="Make bigger (trivia-rumble-elite-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                      Bigger
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    role="group"
+                    aria-label="Render mode"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('3d')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === '3d'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      3D WebGL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('image')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === 'image'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      2.5D Image
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      rumbleWidgetRef.current?.pulse(8);
+                      rumbleImageRef.current?.pulse();
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    Flare Burst
+                  </button>
+
+                  {viewMode === '3d' && (
+                    <button
+                      type="button"
+                      onClick={handleResetCamera}
+                      title="Reset 3D camera angle"
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reset View
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 border-t border-white/10 pt-2.5">
+                <div className="flex flex-1 items-center gap-3 min-w-[200px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Speed
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.4}
+                    step={0.1}
+                    value={rumbleSpeed}
+                    aria-label="Flame and emblem speed"
+                    onChange={(e) => setRumbleSpeed(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((rumbleSpeed - 0.3) / 2.1) * 100}%, #334155 ${((rumbleSpeed - 0.3) / 2.1) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-10 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {rumbleSpeed.toFixed(1)}x
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center gap-3 min-w-[200px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Intensity
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.0}
+                    step={0.1}
+                    value={rumbleIntensity}
+                    aria-label="Flame and motion intensity"
+                    onChange={(e) => setRumbleIntensity(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((rumbleIntensity - 0.3) / 1.7) * 100}%, #334155 ${((rumbleIntensity - 0.3) / 1.7) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-10 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {rumbleIntensity.toFixed(1)}x
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'triviaChallenge' ? (
             <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">

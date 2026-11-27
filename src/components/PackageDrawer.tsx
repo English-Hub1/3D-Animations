@@ -83,6 +83,8 @@ export function PackageDrawer({
             <div className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1">
               {(
                 [
+                  { id: 'zoomControls', label: 'zoom-controls' },
+                  { id: 'triviaRumble', label: 'trivia-rumble' },
                   { id: 'triviaChallenge', label: 'trivia-challenge' },
                   { id: 'trivia', label: 'trivia-result' },
                   { id: 'music', label: 'music-pulse' },

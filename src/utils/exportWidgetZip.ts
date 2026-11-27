@@ -66,7 +66,31 @@ import tcSizingJsRaw from '../../trivia-challenge-3d-widget/trivia-challenge-siz
 import tcSizingDtsRaw from '../../trivia-challenge-3d-widget/trivia-challenge-sizing.d.ts?raw';
 import tcExampleHtmlRaw from '../../trivia-challenge-3d-widget/example.html?raw';
 
+import treHowToUseTxtRaw from '../../trivia-rumble-elite-3d-widget/HOW_TO_USE_README.txt?raw';
+import treReadmeRaw from '../../trivia-rumble-elite-3d-widget/README.md?raw';
+import tre3dJsRaw from '../../trivia-rumble-elite-3d-widget/trivia-rumble-elite-3d.js?raw';
+import tre3dDtsRaw from '../../trivia-rumble-elite-3d-widget/trivia-rumble-elite-3d.d.ts?raw';
+import treReactWrapperRaw from '../../trivia-rumble-elite-3d-widget/TriviaRumbleElite3DWidget.tsx?raw';
+import treImageWidgetRaw from '../../trivia-rumble-elite-3d-widget/trivia-rumble-elite-image-widget.js?raw';
+import treImageWidgetDtsRaw from '../../trivia-rumble-elite-3d-widget/trivia-rumble-elite-image-widget.d.ts?raw';
+import treSizingJsRaw from '../../trivia-rumble-elite-3d-widget/trivia-rumble-elite-sizing.js?raw';
+import treSizingDtsRaw from '../../trivia-rumble-elite-3d-widget/trivia-rumble-elite-sizing.d.ts?raw';
+import treExampleHtmlRaw from '../../trivia-rumble-elite-3d-widget/example.html?raw';
+
+import zcHowToUseTxtRaw from '../../zoom-controls-3d-widget/HOW_TO_USE_README.txt?raw';
+import zcReadmeRaw from '../../zoom-controls-3d-widget/README.md?raw';
+import zc3dJsRaw from '../../zoom-controls-3d-widget/zoom-controls-3d.js?raw';
+import zc3dDtsRaw from '../../zoom-controls-3d-widget/zoom-controls-3d.d.ts?raw';
+import zcReactWrapperRaw from '../../zoom-controls-3d-widget/ZoomControls3DWidget.tsx?raw';
+import zcImageWidgetRaw from '../../zoom-controls-3d-widget/zoom-controls-image-widget.js?raw';
+import zcImageWidgetDtsRaw from '../../zoom-controls-3d-widget/zoom-controls-image-widget.d.ts?raw';
+import zcSizingJsRaw from '../../zoom-controls-3d-widget/zoom-controls-sizing.js?raw';
+import zcSizingDtsRaw from '../../zoom-controls-3d-widget/zoom-controls-sizing.d.ts?raw';
+import zcExampleHtmlRaw from '../../zoom-controls-3d-widget/example.html?raw';
+
 export type WidgetPackageId =
+  | 'zoomControls'
+  | 'triviaRumble'
   | 'triviaChallenge'
   | 'trivia'
   | 'music'
@@ -105,6 +129,188 @@ export const MUSIC_BADGE_IMAGE_URL =
 
 export const TRIVIA_CHALLENGE_BADGE_IMAGE_URL =
   '/assets/aistudio/Gemini_Generated_Image_44u30p44u30p44u3_dcbafe17.jfif';
+
+export const TRIVIA_RUMBLE_BADGE_IMAGE_URL =
+  '/assets/aistudio/Gemini_Generated_Image_i7hte6i7hte6i7ht_2c1e32d3.jfif';
+
+export const ZOOM_CONTROLS_BADGE_IMAGE_URL =
+  '/assets/aistudio/Gemini_Generated_Image_k41di1k41di1k41d_e5a66603.jfif';
+
+export const ZOOM_CONTROLS_PACKAGE: WidgetPackageBundle = {
+  id: 'zoomControls',
+  folderName: 'zoom-controls-3d-widget',
+  title: 'Zoom Controls 3D Buttons',
+  zipFilename: 'zoom-controls-3d-widget.zip',
+  files: [
+    {
+      path: 'zoom-controls-3d-widget/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration & sizing guide for any app or game.',
+      content: zcHowToUseTxtRaw,
+    },
+    {
+      path: 'zoom-controls-3d-widget/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start integration guide for the clickable 3D Zoom buttons.',
+      content: zcReadmeRaw,
+    },
+    {
+      path: 'zoom-controls-3d-widget/zoom-controls-3d.js',
+      name: 'zoom-controls-3d.js',
+      language: 'javascript',
+      description:
+        'Living Three.js clickable (i+ Zoom In & (i- Zoom Out magnifying glasses with brushed metal & glass.',
+      content: zc3dJsRaw,
+    },
+    {
+      path: 'zoom-controls-3d-widget/zoom-controls-3d.d.ts',
+      name: 'zoom-controls-3d.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createZoomControls3DWidget.',
+      content: zc3dDtsRaw,
+    },
+    {
+      path: 'zoom-controls-3d-widget/ZoomControls3DWidget.tsx',
+      name: 'ZoomControls3DWidget.tsx',
+      language: 'tsx',
+      description: 'Drop-in React wrapper accepting motionMode, step, and zoom callbacks.',
+      content: zcReactWrapperRaw,
+    },
+    {
+      path: 'zoom-controls-3d-widget/zoom-controls-image-widget.js',
+      name: 'zoom-controls-image-widget.js',
+      language: 'javascript',
+      description:
+        'Zero-dependency 2.5D animated image widget with clickable (i+ and (i- hit zones.',
+      content: zcImageWidgetRaw,
+    },
+    {
+      path: 'zoom-controls-3d-widget/zoom-controls-image-widget.d.ts',
+      name: 'zoom-controls-image-widget.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createZoomControlsImageWidget.',
+      content: zcImageWidgetDtsRaw,
+    },
+    {
+      path: 'zoom-controls-3d-widget/zoom-controls-sizing.js',
+      name: 'zoom-controls-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing code file for making this 3D smaller or bigger.',
+      content: zcSizingJsRaw,
+    },
+    {
+      path: 'zoom-controls-3d-widget/zoom-controls-sizing.d.ts',
+      name: 'zoom-controls-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript types for zoom-controls-sizing.js.',
+      content: zcSizingDtsRaw,
+    },
+    {
+      path: 'zoom-controls-3d-widget/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Runnable standalone HTML demo with clickable (i+ / (i- and sizing buttons.',
+      content: zcExampleHtmlRaw,
+    },
+    {
+      path: 'zoom-controls-3d-widget/assets/zoom-controls-badge.jfif',
+      name: 'assets/zoom-controls-badge.jfif',
+      language: 'image',
+      description: 'Original 3D Zoom In (i+ & Zoom Out (i- image asset.',
+      assetUrl: ZOOM_CONTROLS_BADGE_IMAGE_URL,
+    },
+  ],
+};
+
+export const TRIVIA_RUMBLE_PACKAGE: WidgetPackageBundle = {
+  id: 'triviaRumble',
+  folderName: 'trivia-rumble-elite-3d-widget',
+  title: 'TRIVIA RUMBLE ELITE 3D Emblem',
+  zipFilename: 'trivia-rumble-elite-3d-widget.zip',
+  files: [
+    {
+      path: 'trivia-rumble-elite-3d-widget/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration & sizing guide for any app or game.',
+      content: treHowToUseTxtRaw,
+    },
+    {
+      path: 'trivia-rumble-elite-3d-widget/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start integration guide for TRIVIA RUMBLE ELITE 3D.',
+      content: treReadmeRaw,
+    },
+    {
+      path: 'trivia-rumble-elite-3d-widget/trivia-rumble-elite-3d.js',
+      name: 'trivia-rumble-elite-3d.js',
+      language: 'javascript',
+      description:
+        'Living Three.js 3D title with forged gold letters, blue-violet flame shaders & embers.',
+      content: tre3dJsRaw,
+    },
+    {
+      path: 'trivia-rumble-elite-3d-widget/trivia-rumble-elite-3d.d.ts',
+      name: 'trivia-rumble-elite-3d.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createTriviaRumbleElite3DWidget.',
+      content: tre3dDtsRaw,
+    },
+    {
+      path: 'trivia-rumble-elite-3d-widget/TriviaRumbleElite3DWidget.tsx',
+      name: 'TriviaRumbleElite3DWidget.tsx',
+      language: 'tsx',
+      description: 'Drop-in React component wrapper with motion, speed & intensity props.',
+      content: treReactWrapperRaw,
+    },
+    {
+      path: 'trivia-rumble-elite-3d-widget/trivia-rumble-elite-image-widget.js',
+      name: 'trivia-rumble-elite-image-widget.js',
+      language: 'javascript',
+      description:
+        'Zero-dependency 2.5D animated image widget with live embers using trivia-rumble-elite-badge.jfif.',
+      content: treImageWidgetRaw,
+    },
+    {
+      path: 'trivia-rumble-elite-3d-widget/trivia-rumble-elite-image-widget.d.ts',
+      name: 'trivia-rumble-elite-image-widget.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createTriviaRumbleEliteImageWidget.',
+      content: treImageWidgetDtsRaw,
+    },
+    {
+      path: 'trivia-rumble-elite-3d-widget/trivia-rumble-elite-sizing.js',
+      name: 'trivia-rumble-elite-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing code file for making this 3D smaller or bigger.',
+      content: treSizingJsRaw,
+    },
+    {
+      path: 'trivia-rumble-elite-3d-widget/trivia-rumble-elite-sizing.d.ts',
+      name: 'trivia-rumble-elite-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript types for trivia-rumble-elite-sizing.js.',
+      content: treSizingDtsRaw,
+    },
+    {
+      path: 'trivia-rumble-elite-3d-widget/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Runnable standalone HTML demo with motion presets & sizing buttons.',
+      content: treExampleHtmlRaw,
+    },
+    {
+      path: 'trivia-rumble-elite-3d-widget/assets/trivia-rumble-elite-badge.jfif',
+      name: 'assets/trivia-rumble-elite-badge.jfif',
+      language: 'image',
+      description: 'Original 3D TRIVIA RUMBLE ELITE image asset.',
+      assetUrl: TRIVIA_RUMBLE_BADGE_IMAGE_URL,
+    },
+  ],
+};
 
 export const TRIVIA_CHALLENGE_PACKAGE: WidgetPackageBundle = {
   id: 'triviaChallenge',
@@ -616,6 +822,8 @@ export const VOLUME_PACKAGE: WidgetPackageBundle = {
 };
 
 export const WIDGET_PACKAGES: Record<WidgetPackageId, WidgetPackageBundle> = {
+  zoomControls: ZOOM_CONTROLS_PACKAGE,
+  triviaRumble: TRIVIA_RUMBLE_PACKAGE,
   triviaChallenge: TRIVIA_CHALLENGE_PACKAGE,
   trivia: TRIVIA_PACKAGE,
   music: MUSIC_PACKAGE,
@@ -625,7 +833,7 @@ export const WIDGET_PACKAGES: Record<WidgetPackageId, WidgetPackageBundle> = {
 };
 
 export async function downloadWidgetFolderZip(
-  packageId: WidgetPackageId = 'triviaChallenge',
+  packageId: WidgetPackageId = 'zoomControls',
 ): Promise<void> {
   const pkg = WIDGET_PACKAGES[packageId];
   const zip = new JSZip();

@@ -213,29 +213,34 @@ function formatTimerText(seconds) {
   return `${mins}:${String(rem).padStart(2, '0')}`;
 }
 
+const SCREEN_LOGICAL_W = 1024;
+const SCREEN_LOGICAL_H = 576;
+const SCREEN_SUPERSAMPLE = 2;
+
 function renderScreenCanvas(canvas, state, anim) {
-  const w = canvas.width;
-  const h = canvas.height;
+  const w = SCREEN_LOGICAL_W;
+  const h = SCREEN_LOGICAL_H;
   const ctx = canvas.getContext('2d');
 
+  ctx.setTransform(SCREEN_SUPERSAMPLE, 0, 0, SCREEN_SUPERSAMPLE, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  // Deep cyber indigo radial backdrop
+  // Deep crisp dark-navy backdrop for maximum text contrast
   const bg = ctx.createRadialGradient(w * 0.5, h * 0.35, 30, w * 0.5, h * 0.52, w * 0.68);
-  bg.addColorStop(0, '#102954');
-  bg.addColorStop(0.5, '#091836');
-  bg.addColorStop(1, '#040b1c');
+  bg.addColorStop(0, '#0c2044');
+  bg.addColorStop(0.55, '#07132c');
+  bg.addColorStop(1, '#030816');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Perspective cyber floor grid at bottom
+  // Subtle perspective floor grid at bottom only
   ctx.save();
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-  ctx.lineWidth = 1.2;
-  const horizonY = 398;
-  for (let i = 0; i <= 7; i++) {
-    const t = i / 7;
-    const y = horizonY + Math.pow(t, 1.65) * (h - horizonY);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.lineWidth = 1;
+  const horizonY = 438;
+  for (let i = 0; i <= 6; i++) {
+    const t = i / 6;
+    const y = horizonY + Math.pow(t, 1.6) * (h - horizonY);
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(w, y);
@@ -249,11 +254,11 @@ function renderScreenCanvas(canvas, state, anim) {
   }
   ctx.restore();
 
-  // Animated vertical holographic scan sweep
+  // Gentle vertical light sweep kept very subtle so letters stay crisp
   const sweepX = ((anim.phase * 0.22) % 1.4 - 0.2) * w;
   const sweepGrad = ctx.createLinearGradient(sweepX - 110, 0, sweepX + 110, 0);
   sweepGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
-  sweepGrad.addColorStop(0.5, 'rgba(103, 232, 249, 0.08)');
+  sweepGrad.addColorStop(0.5, 'rgba(103, 232, 249, 0.035)');
   sweepGrad.addColorStop(1, 'rgba(192, 132, 252, 0)');
   ctx.fillStyle = sweepGrad;
   ctx.fillRect(0, 0, w, h);
@@ -277,22 +282,21 @@ function renderScreenCanvas(canvas, state, anim) {
   ctx.stroke();
   ctx.restore();
 
-  // Question Text (reclaiming full upper display space with larger typography)
+  // Question Text (razor-sharp pure white, zero color-cast/blur)
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#f8fafc';
-  ctx.shadowColor = 'rgba(15, 23, 42, 0.8)';
-  ctx.shadowBlur = 8;
-  let qFontSize = 38;
-  ctx.font = `700 ${qFontSize}px "Outfit", "DM Sans", "Inter", system-ui, sans-serif`;
-  let qLines = wrapLines(ctx, state.question, w - 120, 3);
+  ctx.fillStyle = '#ffffff';
+  let qFontSize = 37;
+  const qFontFamily = '"Inter", "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif';
+  ctx.font = `600 ${qFontSize}px ${qFontFamily}`;
+  let qLines = wrapLines(ctx, state.question, w - 124, 3);
   if (qLines.length > 2) {
-    qFontSize = 33;
-    ctx.font = `700 ${qFontSize}px "Outfit", "DM Sans", "Inter", system-ui, sans-serif`;
-    qLines = wrapLines(ctx, state.question, w - 120, 3);
+    qFontSize = 32;
+    ctx.font = `600 ${qFontSize}px ${qFontFamily}`;
+    qLines = wrapLines(ctx, state.question, w - 124, 3);
   }
-  const qLineHeight = qFontSize + 10;
+  const qLineHeight = qFontSize + 12;
   const qCenterY = 118;
   const qStartY = qCenterY - ((qLines.length - 1) * qLineHeight) / 2;
   qLines.forEach((line, idx) => {
@@ -300,7 +304,7 @@ function renderScreenCanvas(canvas, state, anim) {
   });
   ctx.restore();
 
-  // 2x2 Interactive Option Buttons (A, B, C, D) with larger letters & text
+  // 2x2 Interactive Option Buttons (A, B, C, D) with clean crisp white lettering
   for (let i = 0; i < 4; i++) {
     const box = OPTION_BOXES[i];
     const letter = OPTION_LETTERS[i];
@@ -316,65 +320,58 @@ function renderScreenCanvas(canvas, state, anim) {
     ctx.save();
     drawChamferedBox(ctx, box.x, box.y, box.w, box.h, 13);
 
-    let fillTop = 'rgba(30, 58, 110, 0.42)';
-    let fillBot = 'rgba(15, 32, 68, 0.65)';
-    let strokeCol = 'rgba(103, 232, 249, 0.55)';
-    let glowCol = 'rgba(56, 189, 248, 0.25)';
+    let fillTop = 'rgba(11, 26, 58, 0.92)';
+    let fillBot = 'rgba(8, 19, 44, 0.96)';
+    let strokeCol = 'rgba(103, 232, 249, 0.58)';
 
     if (isCorrectPick || isRevealedCorrect) {
-      fillTop = 'rgba(16, 185, 129, 0.34)';
-      fillBot = 'rgba(6, 78, 59, 0.66)';
+      fillTop = 'rgba(6, 78, 59, 0.92)';
+      fillBot = 'rgba(4, 47, 46, 0.96)';
       strokeCol = '#34d399';
-      glowCol = 'rgba(16, 185, 129, 0.6)';
     } else if (isWrongPick) {
-      fillTop = 'rgba(244, 63, 94, 0.34)';
-      fillBot = 'rgba(136, 19, 55, 0.62)';
+      fillTop = 'rgba(136, 19, 55, 0.9)';
+      fillBot = 'rgba(76, 5, 25, 0.95)';
       strokeCol = '#fb7185';
-      glowCol = 'rgba(244, 63, 94, 0.55)';
     } else if (isSelected) {
-      fillTop = 'rgba(56, 189, 248, 0.38)';
-      fillBot = 'rgba(30, 64, 175, 0.68)';
+      fillTop = 'rgba(23, 64, 128, 0.94)';
+      fillBot = 'rgba(15, 42, 92, 0.97)';
       strokeCol = '#7dd3fc';
-      glowCol = 'rgba(56, 189, 248, 0.65)';
     } else if (isHovered) {
-      fillTop = 'rgba(56, 189, 248, 0.24)';
-      fillBot = 'rgba(30, 58, 138, 0.62)';
+      fillTop = 'rgba(18, 46, 94, 0.95)';
+      fillBot = 'rgba(12, 32, 70, 0.97)';
       strokeCol = '#67e8f9';
-      glowCol = 'rgba(103, 232, 249, 0.5)';
     }
 
     const boxGrad = ctx.createLinearGradient(box.x, box.y, box.x, box.y + box.h);
     boxGrad.addColorStop(0, fillTop);
     boxGrad.addColorStop(1, fillBot);
     ctx.fillStyle = boxGrad;
-    ctx.shadowColor = glowCol;
-    ctx.shadowBlur = isHovered || isSelected ? 16 : 8;
     ctx.fill();
 
     ctx.lineWidth = isHovered || isSelected ? 2.8 : 1.8;
     ctx.strokeStyle = strokeCol;
     ctx.stroke();
-    ctx.shadowBlur = 0;
 
-    // Option Letter & Text
+    // Option Letter & Text (clean pure white for crisp readability)
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.font = '800 28px "Outfit", "Inter", system-ui, sans-serif';
-    ctx.fillStyle = isCorrectPick || isRevealedCorrect ? '#6ee7b7' : isWrongPick ? '#fda4af' : '#7dd3fc';
-    ctx.fillText(`${letter}.`, box.x + 20, box.y + box.h / 2);
+    const optFontFamily = '"Inter", "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif';
+    ctx.font = `600 26px ${optFontFamily}`;
+    ctx.fillStyle = isCorrectPick || isRevealedCorrect ? '#a7f3d0' : isWrongPick ? '#fecdd3' : '#e0f2fe';
+    ctx.fillText(`${letter}.`, box.x + 22, box.y + box.h / 2);
 
-    ctx.fillStyle = '#f1f5f9';
-    const textLeft = box.x + 58;
-    const textMaxW = box.w - 76;
-    let optFontSize = 25;
-    ctx.font = `600 ${optFontSize}px "DM Sans", "Inter", system-ui, sans-serif`;
+    ctx.fillStyle = '#ffffff';
+    const textLeft = box.x + 62;
+    const textMaxW = box.w - 82;
+    let optFontSize = 24;
+    ctx.font = `500 ${optFontSize}px ${optFontFamily}`;
     let optLines = wrapLines(ctx, optText, textMaxW, 3);
     if (optLines.length > 2) {
       optFontSize = 21;
-      ctx.font = `600 ${optFontSize}px "DM Sans", "Inter", system-ui, sans-serif`;
+      ctx.font = `500 ${optFontSize}px ${optFontFamily}`;
       optLines = wrapLines(ctx, optText, textMaxW, 3);
     }
-    const optLineH = optFontSize + 6;
+    const optLineH = optFontSize + 7;
     const optStartY = box.y + box.h / 2 - ((optLines.length - 1) * optLineH) / 2;
     optLines.forEach((line, idx) => {
       ctx.fillText(line, textLeft, optStartY + idx * optLineH);
@@ -449,11 +446,11 @@ function renderScreenCanvas(canvas, state, anim) {
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 28px "JetBrains Mono", "Outfit", monospace';
-  ctx.fillStyle = state.timer <= 5 ? '#fda4af' : '#e0f2fe';
+  ctx.font = '600 28px "JetBrains Mono", "Inter", monospace';
+  ctx.fillStyle = state.timer <= 5 ? '#fecdd3' : '#ffffff';
   ctx.fillText(formatTimerText(state.timer), clockCx + 36, clockCy - 7);
-  ctx.font = '500 13px "DM Sans", system-ui, sans-serif';
-  ctx.fillStyle = '#93c5fd';
+  ctx.font = '500 13px "Inter", "DM Sans", system-ui, sans-serif';
+  ctx.fillStyle = '#bae6fd';
   ctx.fillText('seconds', clockCx + 38, clockCy + 15);
   ctx.restore();
 }
@@ -534,8 +531,8 @@ export function createTriviaChallenge3DWidget(container, userOptions = {}) {
     ],
     correctIndex: 3,
     selectedOption: null,
-    timerSeconds: 30,
-    maxTimerSeconds: 30,
+    timerSeconds: 20,
+    maxTimerSeconds: 20,
     timerRunning: true,
     motionMode: 'float', // 'float' | 'pulse' | 'orbit' | 'tilt'
     speed: 1.0,
@@ -562,8 +559,8 @@ export function createTriviaChallenge3DWidget(container, userOptions = {}) {
     options: Array.isArray(options.options) ? [...options.options] : ['', '', '', ''],
     correctIndex: options.correctIndex,
     selectedOption: options.selectedOption,
-    timer: Number.isFinite(Number(options.timerSeconds)) ? Number(options.timerSeconds) : 30,
-    maxTimer: Number(options.maxTimerSeconds) || 30,
+    timer: Number.isFinite(Number(options.timerSeconds)) ? Number(options.timerSeconds) : 20,
+    maxTimer: Number(options.maxTimerSeconds) || 20,
   };
 
   const sound = createSoundEffects((options.masterVolume ?? 70) / 100);
@@ -800,21 +797,19 @@ export function createTriviaChallenge3DWidget(container, userOptions = {}) {
   crestGroup.add(crestFaceMesh);
   disposables.push(crestGeo, sgssTex, crestFaceMat, crestFaceGeo);
 
-  // Live Holographic Screen Plane (1024 x 576 CanvasTexture)
+  // Live Supersampled Screen Plane (2048 x 1152 CanvasTexture, pure unlit color clarity)
   const screenCanvas = document.createElement('canvas');
-  screenCanvas.width = 1024;
-  screenCanvas.height = 576;
+  screenCanvas.width = SCREEN_LOGICAL_W * SCREEN_SUPERSAMPLE;
+  screenCanvas.height = SCREEN_LOGICAL_H * SCREEN_SUPERSAMPLE;
   const screenTex = new THREE.CanvasTexture(screenCanvas);
   screenTex.colorSpace = THREE.SRGBColorSpace;
   screenTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  screenTex.minFilter = THREE.LinearMipmapLinearFilter;
+  screenTex.magFilter = THREE.LinearFilter;
 
-  const screenMat = new THREE.MeshStandardMaterial({
+  const screenMat = new THREE.MeshBasicMaterial({
     map: screenTex,
-    emissive: 0xffffff,
-    emissiveMap: screenTex,
-    emissiveIntensity: 0.92,
-    roughness: 0.16,
-    metalness: 0.08,
+    toneMapped: false,
   });
   const screenGeo = new THREE.PlaneGeometry(SCR_W, SCR_H);
   const screenMesh = new THREE.Mesh(screenGeo, screenMat);
@@ -878,8 +873,8 @@ export function createTriviaChallenge3DWidget(container, userOptions = {}) {
     raycaster.setFromCamera(_vec2, camera);
     const hits = raycaster.intersectObject(screenMesh, false);
     if (hits.length > 0 && hits[0].uv) {
-      const cx = hits[0].uv.x * screenCanvas.width;
-      const cy = (1 - hits[0].uv.y) * screenCanvas.height;
+      const cx = hits[0].uv.x * SCREEN_LOGICAL_W;
+      const cy = (1 - hits[0].uv.y) * SCREEN_LOGICAL_H;
       for (let i = 0; i < OPTION_BOXES.length; i++) {
         const b = OPTION_BOXES[i];
         if (cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h) {
@@ -1049,7 +1044,6 @@ export function createTriviaChallenge3DWidget(container, userOptions = {}) {
       headRotX = Math.sin(livePhase * 1.7) * 0.035 * amp + pointerTiltY * 0.4;
       headRotY = Math.cos(livePhase * 1.2) * 0.06 * amp + pointerTiltX * 0.4;
       glowAccentMat.emissiveIntensity = 1.0 + beat * 1.4 + clickBurst * 1.2;
-      screenMat.emissiveIntensity = 0.9 + beat * 0.25 + clickBurst * 0.25;
     } else if (motionMode === 'orbit') {
       rootY = Math.sin(livePhase * 1.5) * 0.06 * amp;
       headY = 0.12 + Math.cos(livePhase * 1.8) * 0.04 * amp;
@@ -1057,14 +1051,12 @@ export function createTriviaChallenge3DWidget(container, userOptions = {}) {
       headRotX = Math.sin(livePhase * 1.35) * 0.055 * amp + pointerTiltY * 0.35;
       headRotZ = Math.cos(livePhase * 0.95) * 0.025 * amp;
       glowAccentMat.emissiveIntensity = 1.1 + Math.sin(livePhase * 2.5) * 0.35 + clickBurst;
-      screenMat.emissiveIntensity = 0.94 + clickBurst * 0.22;
     } else if (motionMode === 'tilt') {
       headY = 0.12 + Math.sin(livePhase * 1.4) * 0.02 * amp;
       headRotY = pointerTiltX * 1.25 * amp + Math.sin(livePhase * 0.7) * 0.03;
       headRotX = pointerTiltY * 1.15 * amp + Math.cos(livePhase * 0.8) * 0.02;
       headRotZ = -pointerTiltX * 0.12 * amp;
       glowAccentMat.emissiveIntensity = 1.1 + clickBurst;
-      screenMat.emissiveIntensity = 0.94 + clickBurst * 0.22;
     } else {
       // 'float': Alive studio gimbal float + breathing holographic glow
       rootY = Math.sin(livePhase * 1.45) * 0.045 * amp;
@@ -1073,7 +1065,6 @@ export function createTriviaChallenge3DWidget(container, userOptions = {}) {
       headRotY = Math.cos(livePhase * 0.85) * 0.075 * amp + pointerTiltX * 0.45;
       headRotZ = Math.sin(livePhase * 1.3) * 0.015 * amp;
       glowAccentMat.emissiveIntensity = 1.05 + Math.sin(livePhase * 2.8) * 0.32 + clickBurst;
-      screenMat.emissiveIntensity = 0.92 + Math.sin(livePhase * 2.4) * 0.07 + clickBurst * 0.24;
     }
 
     _targetScale.setScalar(rootScale);
@@ -1150,7 +1141,7 @@ export function createTriviaChallenge3DWidget(container, userOptions = {}) {
       lastScreenDraw = 0;
     },
     setTimer: (seconds, maxSeconds) => {
-      if (maxSeconds !== undefined) state.maxTimer = Math.max(1, Number(maxSeconds) || 30);
+      if (maxSeconds !== undefined) state.maxTimer = Math.max(1, Number(maxSeconds) || 20);
       state.timer = Math.max(0, Number(seconds) || 0);
       lastScreenDraw = 0;
     },

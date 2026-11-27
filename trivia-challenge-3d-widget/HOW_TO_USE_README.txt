@@ -46,7 +46,7 @@ platform, or game.
     - Hover and click options A, B, C, or D directly on the 3D glass display.
     - Highlights Correct (Emerald) or Incorrect (Crimson) and plays synthesized
       Web Audio chime/buzz feedback.
-    - Live ticking 30-second countdown ring (`0:30 seconds`) and animated progress bar.
+    - Live ticking 20-second countdown ring (`0:20 seconds`) and animated progress bar.
 
 
 --------------------------------------------------------------------------------
@@ -85,8 +85,8 @@ Step 4: Mount the living 3D monitor inside a <script type="module">:
         'The National Center for Supercomputing Applications (NCSA)',
       ],
       correctIndex: 3,            // Index 0..3 (3 = D), or null to disable auto-grading
-      timerSeconds: 30,
-      maxTimerSeconds: 30,
+      timerSeconds: 20,
+      maxTimerSeconds: 20,
       timerRunning: true,
       motionMode: 'float',        // 'float' | 'pulse' | 'orbit' | 'tilt'
       speed: 1.0,
