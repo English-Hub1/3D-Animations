@@ -1,0 +1,6 @@
+{
+  "name": "SonicTile 3D",
+  "description": "Interactive 3D hardware volume control widget with live percentage control, Web Audio synthesis, and a downloadable drop-in code folder for apps and games.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

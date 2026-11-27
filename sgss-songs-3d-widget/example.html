@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SGSS SONGS 3D — Standalone Animated Example</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #d7dce3;
+        color: #0f172a;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        height: 100vh;
+      }
+      #sgss-mount {
+        width: 100%;
+        height: 100%;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 14px 20px;
+        background: #111827;
+        color: #f8fafc;
+        font-size: 14px;
+      }
+      button {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: #1f2937;
+        color: #f8fafc;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #374151;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="sgss-mount"></div>
+    <div class="bar">
+      <button id="btn-wave">Wave Motion</button>
+      <button id="btn-pulse">Beat Pulse</button>
+      <button id="btn-orbit">Orbital Float</button>
+      <button id="btn-groove">Toggle Groove</button>
+      <button id="btn-trigger">Trigger Ripple</button>
+    </div>
+
+    <script type="module">
+      import { createSgssSongs3DWidget } from './sgss-songs-3d.js';
+
+      let groove = false;
+      const widget = createSgssSongs3DWidget(document.getElementById('sgss-mount'), {
+        motionMode: 'wave',
+        speed: 1.0,
+        onClick: (ev) => {
+          console.log('SGSS SONGS clicked:', ev);
+        },
+      });
+
+      document.getElementById('btn-wave').onclick = () => widget.setMotionMode('wave');
+      document.getElementById('btn-pulse').onclick = () => widget.setMotionMode('pulse');
+      document.getElementById('btn-orbit').onclick = () => widget.setMotionMode('orbit');
+      document.getElementById('btn-trigger').onclick = () => widget.pulse(4);
+      document.getElementById('btn-groove').onclick = () => {
+        groove = !groove;
+        widget.setGroovePlaying(groove);
+      };
+    </script>
+  </body>
+</html>

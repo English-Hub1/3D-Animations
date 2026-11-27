@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trivia Result 3D Widget — Live Demo</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0d111a;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .trivia-card {
+        position: relative;
+        width: min(680px, 100%);
+        background: #141a28;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+      }
+      p {
+        margin: 0 0 18px;
+        color: #94a3b8;
+        font-size: 14px;
+      }
+      .options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      button {
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: #1e293b;
+        color: #f8fafc;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #334155;
+      }
+      #result-stage {
+        width: 100%;
+        height: 360px;
+        margin-top: 16px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #0b0e16;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="trivia-card">
+      <h1>Which planet is the largest in our solar system?</h1>
+      <p>Select an option below to watch the 3D result pop out dynamically:</p>
+
+      <div class="options">
+        <button data-answer="Mars">Mars</button>
+        <button data-answer="Jupiter">Jupiter</button>
+        <button data-answer="Saturn">Saturn</button>
+        <button data-answer="Neptune">Neptune</button>
+      </div>
+
+      <div id="result-stage"></div>
+    </div>
+
+    <script type="module">
+      import { createTriviaResult3DWidget } from './trivia-result-3d.js';
+
+      const RIGHT_ANSWER = 'Jupiter';
+      const POINTS_WORTH = 150;
+
+      const stage = document.getElementById('result-stage');
+      const resultWidget = createTriviaResult3DWidget(stage, {
+        visible: false,
+        entranceMotion: 'popOut', // Try: 'popOut' | 'zoomOut' | 'flipIn' | 'dropBounce'
+        background: 'transparent',
+        showStudioFloor: false,
+        enableSoundFeedback: true,
+      });
+
+      document.querySelectorAll('button[data-answer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = btn.getAttribute('data-answer');
+          const isCorrect = picked === RIGHT_ANSWER;
+
+          resultWidget.showResult({
+            isCorrect,
+            points: POINTS_WORTH,
+            pointsLabel: 'Points',
+            correctAnswer: RIGHT_ANSWER,
+            entranceMotion: isCorrect ? 'popOut' : 'zoomOut',
+            playSound: true,
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

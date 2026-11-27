@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Music Pulse 3D — Songs App Reactive Visualizer Example</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #0b0e14;
+        color: #f8fafc;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        height: 100vh;
+      }
+      #music-mount {
+        width: 100%;
+        height: 100%;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 14px 20px;
+        background: #121722;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        font-size: 13px;
+      }
+      button,
+      label.upload {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: #1e293b;
+        color: #f8fafc;
+        cursor: pointer;
+      }
+      button:hover,
+      label.upload:hover {
+        background: #334155;
+      }
+      input[type='file'] {
+        display: none;
+      }
+      audio {
+        height: 34px;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="music-mount"></div>
+    <div class="bar">
+      <button id="btn-demo">Play Demo Song</button>
+      <label class="upload">
+        Load Song (.mp3/.wav)
+        <input id="file-input" type="file" accept="audio/*" />
+      </label>
+      <audio id="song-player" controls></audio>
+      <span id="meter">Loudness: 0% · Speed: 0.28x</span>
+    </div>
+
+    <script type="module">
+      import { createMusicPulse3DWidget } from './music-pulse-3d.js';
+
+      const meter = document.getElementById('meter');
+      const player = document.getElementById('song-player');
+      let demoPlaying = false;
+
+      const visualizer = createMusicPulse3DWidget(document.getElementById('music-mount'), {
+        baseSpeed: 1.0,
+        loudnessSensitivity: 1.2,
+        onLoudness: (loudness, speedMult) => {
+          meter.textContent = `Loudness: ${Math.round(loudness * 100)}% · Speed: ${speedMult.toFixed(2)}x`;
+        },
+      });
+
+      document.getElementById('btn-demo').onclick = () => {
+        demoPlaying = !demoPlaying;
+        visualizer.setDemoSongPlaying(demoPlaying);
+        document.getElementById('btn-demo').textContent = demoPlaying
+          ? 'Stop Demo Song'
+          : 'Play Demo Song';
+      };
+
+      document.getElementById('file-input').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        demoPlaying = false;
+        visualizer.setDemoSongPlaying(false);
+        player.src = URL.createObjectURL(file);
+        visualizer.connectAudioElement(player);
+        player.play();
+      };
+    </script>
+  </body>
+</html>
