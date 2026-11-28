@@ -1018,7 +1018,7 @@ export default function App() {
 
   const hoverInstruction =
     activeWidget === 'sgssIntro'
-      ? '6.0s Intro Video: Living Studio -> Camera Push-In -> 100% Monitor Screen · Test Portrait Phone & Landscape Desktop sizing below'
+      ? '6.0s Intro Video: Living Studio -> Push-In (3.0s) -> Wavy Clear -> SGSS Reveal · Test Portrait Phone & Landscape Desktop sizing below'
       : activeWidget === 'triviaSounds'
       ? 'Audition both 3.0s Trivia Response Sounds · Download the full folder or either individual sound folder (.zip)'
       : activeWidget === 'arenaLoading'
@@ -1406,7 +1406,11 @@ export default function App() {
                     ? 'Living Studio'
                     : introPhase === 'camera-push-in'
                       ? 'Camera Push-In'
-                      : 'Monitor Lock (100%)'}
+                      : introPhase === 'monitor-lock'
+                        ? 'Monitor Lock (100%)'
+                        : introPhase === 'wave-clear'
+                          ? 'Wavy Clear'
+                          : 'SGSS Reveal'}
                 </div>
                 <div className="font-mono text-base font-semibold tracking-tight text-sky-400 tabular-nums">
                   {introTime.toFixed(1)}s / {introDuration.toFixed(1)}s · {Math.round(introScale * 100)}%

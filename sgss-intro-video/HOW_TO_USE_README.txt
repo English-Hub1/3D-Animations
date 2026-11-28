@@ -8,13 +8,17 @@ This self-contained folder contains the living studio-to-monitor intro video
 integrate it as an intro splash video into any web app, mobile app, or game.
 
 What happens in the video (6.0 seconds, 1280x720 HD):
-  * 0.0s - 1.0s : Wide shot of the living studio desk (glowing SGSS wall sign,
+  * 0.0s - 0.9s : Wide shot of the living studio desk (glowing SGSS wall sign,
                   RGB keyboard ripple, floating dust motes, and an active
                   animated dashboard on the curved ultrawide monitor).
-  * 1.0s - 3.7s : Smooth first-person handheld camera push-in that walks up
-                  and aligns squarely onto the monitor screen.
-  * 3.7s - 6.0s : 100% pure monitor screen fill -- zero desk, zero bezel,
-                  zero background -- showing only the live animated dashboard
+  * 0.9s - 3.0s : Smooth first-person handheld camera push-in that walks up
+                  and locks squarely onto the monitor screen right at 3.0s
+                  (100% pure monitor fill -- zero desk, zero bezel).
+  * 3.0s - 4.3s : The exact moment the camera reaches the screen at 3.0s, a
+                  glowing cyan energy wave sweeps across and wavely clears away
+                  all dashboard widgets and charts.
+  * 4.3s - 6.0s : Crisp metallic 3D "SGSS" lettering reveals in the center of
+                  the cleared monitor screen with a specular light sweep
                   before transitioning into your app or game.
 
 
@@ -197,9 +201,10 @@ Desktop displays.
 
 6B. Why Smart Focal-Point Tracking ('monitor') Matters for Portrait Phones:
 
-  In the first ~1.1 seconds of the video, the monitor sits slightly left of
+  In the first ~0.9 seconds of the video, the monitor sits slightly left of
   center (x ~ 36%, y ~ 46%) in the 16:9 studio room. As the camera walks in
-  (1.1s -> 3.75s), the monitor fills 100% of the frame (50% 50%).
+  (0.9s -> 3.0s), the monitor fills 100% of the frame (50% 50%) right at 3.0s,
+  keeping the wavy screen clear and SGSS logo reveal centered on phones.
 
   If you display a 16:9 video in full-bleed 'cover' mode on a tall 9:16
   portrait phone with static center crop (50% 50%), the left side of the

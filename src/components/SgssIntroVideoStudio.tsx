@@ -79,31 +79,37 @@ export function SgssIntroVideoStudio({
       borderRadius: format === 'fullscreen' ? '0px' : '14px',
       onPlay: () => {
         const st = controller.getState();
+        const prog = st.duration ? st.currentTime / st.duration : 0;
         onProgressRef.current({
           currentTime: st.currentTime,
           duration: st.duration,
-          progress: st.duration ? st.currentTime / st.duration : 0,
+          progress: prog,
           phase:
-            st.currentTime / st.duration < 0.18
+            prog < 0.15
               ? 'studio-wide'
-              : st.currentTime / st.duration < 0.625
+              : prog < 0.50
                 ? 'camera-push-in'
-                : 'monitor-lock',
+                : prog < 0.725
+                  ? 'wave-clear'
+                  : 'sgss-reveal',
           paused: false,
         });
       },
       onPause: () => {
         const st = controller.getState();
+        const prog = st.duration ? st.currentTime / st.duration : 0;
         onProgressRef.current({
           currentTime: st.currentTime,
           duration: st.duration,
-          progress: st.duration ? st.currentTime / st.duration : 0,
+          progress: prog,
           phase:
-            st.currentTime / st.duration < 0.18
+            prog < 0.15
               ? 'studio-wide'
-              : st.currentTime / st.duration < 0.625
+              : prog < 0.50
                 ? 'camera-push-in'
-                : 'monitor-lock',
+                : prog < 0.725
+                  ? 'wave-clear'
+                  : 'sgss-reveal',
           paused: true,
         });
       },

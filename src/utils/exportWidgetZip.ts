@@ -261,7 +261,7 @@ export const SGSS_INTRO_PACKAGE: WidgetPackageBundle = {
       path: 'sgss-intro-video/assets/sgss-intro.mp4',
       name: 'assets/sgss-intro.mp4',
       language: 'video',
-      description: '6.0s 1280x720 H.264 MP4 video (living studio -> smooth push-in -> 100% monitor screen).',
+      description: '6.0s 1280x720 H.264 MP4 video (living studio -> camera push-in to monitor at 3.0s -> wavy screen clear -> SGSS reveal).',
       assetUrl: SGSS_INTRO_MP4_URL,
     },
     {

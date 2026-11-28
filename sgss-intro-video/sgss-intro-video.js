@@ -133,11 +133,13 @@ export function createSgssIntroVideo(container, options = {}) {
         duration: dur,
         progress,
         phase:
-          progress < 0.18
+          progress < 0.15
             ? 'studio-wide'
-            : progress < 0.625
+            : progress < 0.50
               ? 'camera-push-in'
-              : 'monitor-lock',
+              : progress < 0.725
+                ? 'wave-clear'
+                : 'sgss-reveal',
       });
     }
     if (!video.paused && !video.ended) {

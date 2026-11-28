@@ -95,7 +95,7 @@ function clamp01(v) {
  * Computes CSS object-position for the <video> so that on portrait phones or
  * narrow viewports in 'cover' mode, the camera remains centered on the curved
  * monitor screen during the wide studio shot, then smoothly centers to 50% 50%
- * once the camera locks onto the monitor screen (~3.75s / 62% of video).
+ * once the camera locks onto the monitor screen (at 3.0s / 50% of video).
  */
 export function computeSgssIntroFocalPosition(progress = 0, focalPoint = 'monitor') {
   if (focalPoint === 'center') return '50% 50%';
@@ -106,9 +106,10 @@ export function computeSgssIntroFocalPosition(progress = 0, focalPoint = 'monito
   }
 
   // 'monitor' smart focal-point tracking:
-  // At t=0..1.05s (progress 0..0.175), the monitor sits around x=36%, y=46%.
-  // By t=3.75s (progress 0.625), the monitor fills 100% of the frame -> 50% 50%.
-  const p = clamp01((progress - 0.17) / 0.45);
+  // At t=0..0.90s (progress 0..0.15), the monitor sits around x=36%, y=46%.
+  // By t=3.00s (progress 0.50), the monitor fills 100% of the frame -> 50% 50%,
+  // holding centered as the wavy clear immediately sweeps in to reveal SGSS.
+  const p = clamp01((progress - 0.15) / 0.35);
   const eased = p * p * (3 - 2 * p);
   const xPct = 36 + (50 - 36) * eased;
   const yPct = 46 + (50 - 46) * eased;

@@ -6,7 +6,12 @@ import type {
   SgssIntroVideoSizer,
 } from './sgss-intro-sizing';
 
-export type SgssIntroPhase = 'studio-wide' | 'camera-push-in' | 'monitor-lock';
+export type SgssIntroPhase =
+  | 'studio-wide'
+  | 'camera-push-in'
+  | 'monitor-lock'
+  | 'wave-clear'
+  | 'sgss-reveal';
 
 export interface SgssIntroTimeUpdateEvent {
   currentTime: number;
