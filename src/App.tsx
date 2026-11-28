@@ -103,12 +103,18 @@ import {
 import { PackageDrawer } from './components/PackageDrawer';
 import { TriviaSoundsStudio } from './components/TriviaSoundsStudio';
 import { SgssIntroVideoStudio } from './components/SgssIntroVideoStudio';
+import { ArenaIntroVideoStudio } from './components/ArenaIntroVideoStudio';
 import type { SoundPlaybackMode } from '../trivia-response-sounds/trivia-response-sounds.js';
 import type { SgssIntroPhase } from '../sgss-intro-video/sgss-intro-video.js';
 import type {
   SgssIntroFitMode,
   SgssIntroVideoFormat,
 } from '../sgss-intro-video/sgss-intro-sizing.js';
+import type { ArenaIntroPhase } from '../arena-intro-video/arena-intro-video.js';
+import type {
+  ArenaIntroFitMode,
+  ArenaIntroVideoFormat,
+} from '../arena-intro-video/arena-intro-sizing.js';
 import {
   ARENA_LOADING_BADGE_IMAGE_URL,
   downloadWidgetFolderZip,
@@ -182,8 +188,25 @@ const ARENA_LOADING_MOTIONS: { id: ArenaLoadingMotionMode; label: string }[] = [
 ];
 
 export default function App() {
-  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('sgssIntro');
+  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('arenaIntro');
   const [viewMode, setViewMode] = useState<ViewMode>('3d');
+
+  // Merged Arena Intro Video state
+  const [arenaIntroFormat, setArenaIntroFormat] =
+    useState<ArenaIntroVideoFormat>('desktop-compact');
+  const [arenaIntroFitMode, setArenaIntroFitMode] = useState<ArenaIntroFitMode>('cover');
+  const [arenaIntroScale, setArenaIntroScale] = useState<number>(1.0);
+  const [arenaIntroMuted, setArenaIntroMuted] = useState<boolean>(true);
+  const [arenaIntroLoop, setArenaIntroLoop] = useState<boolean>(true);
+  const [arenaIntroSpeed, setArenaIntroSpeed] = useState<number>(1.0);
+  const [arenaIntroPaused, setArenaIntroPaused] = useState<boolean>(false);
+  const [arenaIntroTime, setArenaIntroTime] = useState<number>(0);
+  const [arenaIntroDuration, setArenaIntroDuration] = useState<number>(6.5);
+  const [arenaIntroPhase, setArenaIntroPhase] = useState<ArenaIntroPhase>('rumble-popup');
+  const [arenaIntroPlayToken, setArenaIntroPlayToken] = useState<number>(0);
+  const [arenaIntroPauseToken, setArenaIntroPauseToken] = useState<number>(0);
+  const [arenaIntroRestartToken, setArenaIntroRestartToken] = useState<number>(0);
+  const [arenaIntroSeekSec, setArenaIntroSeekSec] = useState<number | null>(null);
 
   // SGSS Intro Video state
   const [introFormat, setIntroFormat] = useState<SgssIntroVideoFormat>('desktop-compact');
@@ -314,6 +337,7 @@ export default function App() {
   zoomLevelRef.current = zoomLevel;
 
   const isDarkTheme =
+    activeWidget === 'arenaIntro' ||
     activeWidget === 'sgssIntro' ||
     activeWidget === 'triviaSounds' ||
     activeWidget === 'correctSound' ||
@@ -326,7 +350,13 @@ export default function App() {
 
   // Mount Three.js 3D Widget for the active subject
   useEffect(() => {
-    if (viewMode !== '3d' || activeWidget === 'triviaSounds' || activeWidget === 'sgssIntro') return;
+    if (
+      viewMode !== '3d' ||
+      activeWidget === 'triviaSounds' ||
+      activeWidget === 'sgssIntro' ||
+      activeWidget === 'arenaIntro'
+    )
+      return;
     const mount = canvasMountRef.current;
     if (!mount) return;
 
@@ -544,7 +574,13 @@ export default function App() {
 
   // Mount 2.5D Interactive Image Widget for the active subject
   useEffect(() => {
-    if (viewMode !== 'image' || activeWidget === 'triviaSounds' || activeWidget === 'sgssIntro') return;
+    if (
+      viewMode !== 'image' ||
+      activeWidget === 'triviaSounds' ||
+      activeWidget === 'sgssIntro' ||
+      activeWidget === 'arenaIntro'
+    )
+      return;
     const mount = imageMountRef.current;
     if (!mount) return;
 
@@ -977,27 +1013,29 @@ export default function App() {
   );
 
   const activeFolderZipLabel =
-    activeWidget === 'sgssIntro'
-      ? 'Download Intro Video (.zip)'
-      : activeWidget === 'triviaSounds'
-      ? 'Download Trivia Sounds (.zip)'
-      : activeWidget === 'arenaLoading'
-        ? 'Download Arena Loading (.zip)'
-        : activeWidget === 'zoomControls'
-          ? 'Download Zoom 3D (.zip)'
-          : activeWidget === 'triviaRumble'
-            ? 'Download Rumble 3D (.zip)'
-            : activeWidget === 'triviaChallenge'
-              ? 'Download Trivia Monitor (.zip)'
-              : activeWidget === 'trivia'
-                ? 'Download Trivia Folder (.zip)'
-                : activeWidget === 'music'
-                  ? 'Download Music Folder (.zip)'
-                  : activeWidget === 'support'
-                    ? 'Download Support Folder (.zip)'
-                    : activeWidget === 'sgss'
-                      ? 'Download SGSS Folder (.zip)'
-                      : 'Download Volume Folder (.zip)';
+    activeWidget === 'arenaIntro'
+      ? 'Download Arena Intro (.zip)'
+      : activeWidget === 'sgssIntro'
+        ? 'Download Intro Video (.zip)'
+        : activeWidget === 'triviaSounds'
+          ? 'Download Trivia Sounds (.zip)'
+          : activeWidget === 'arenaLoading'
+            ? 'Download Arena Loading (.zip)'
+            : activeWidget === 'zoomControls'
+              ? 'Download Zoom 3D (.zip)'
+              : activeWidget === 'triviaRumble'
+                ? 'Download Rumble 3D (.zip)'
+                : activeWidget === 'triviaChallenge'
+                  ? 'Download Trivia Monitor (.zip)'
+                  : activeWidget === 'trivia'
+                    ? 'Download Trivia Folder (.zip)'
+                    : activeWidget === 'music'
+                      ? 'Download Music Folder (.zip)'
+                      : activeWidget === 'support'
+                        ? 'Download Support Folder (.zip)'
+                        : activeWidget === 'sgss'
+                          ? 'Download SGSS Folder (.zip)'
+                          : 'Download Volume Folder (.zip)';
 
   const fallbackImage =
     activeWidget === 'arenaLoading'
@@ -1017,8 +1055,10 @@ export default function App() {
                   : VOLUME_BADGE_IMAGE_URL;
 
   const hoverInstruction =
-    activeWidget === 'sgssIntro'
-      ? '6.0s Intro Video: Living Studio -> Push-In (3.0s) -> Wavy Clear -> SGSS Reveal · Test Portrait Phone & Landscape Desktop sizing below'
+    activeWidget === 'arenaIntro'
+      ? '6.5s Merged Intro Video: TRIVIA RUMBLE ELITE Pops Up First (Top) -> Connecting to the Arena Enters After (Bottom) · Test Phone & Desktop sizing below'
+      : activeWidget === 'sgssIntro'
+        ? '6.0s Intro Video: Living Studio -> Push-In (3.0s) -> Wavy Clear -> SGSS Reveal · Test Portrait Phone & Landscape Desktop sizing below'
       : activeWidget === 'triviaSounds'
       ? 'Audition both 3.0s Trivia Response Sounds · Download the full folder or either individual sound folder (.zip)'
       : activeWidget === 'arenaLoading'
@@ -1088,6 +1128,7 @@ export default function App() {
         >
           {(
             [
+              { id: 'arenaIntro', label: 'Arena Intro' },
               { id: 'sgssIntro', label: 'Intro Video' },
               { id: 'triviaSounds', label: 'Trivia Sounds' },
               { id: 'arenaLoading', label: 'Arena Loading' },
@@ -1151,7 +1192,28 @@ export default function App() {
 
       {/* Main Unobstructed 3D / Video Viewport */}
       <main className="relative min-h-0 flex-1 overflow-hidden">
-        {activeWidget === 'sgssIntro' ? (
+        {activeWidget === 'arenaIntro' ? (
+          <ArenaIntroVideoStudio
+            format={arenaIntroFormat}
+            fitMode={arenaIntroFitMode}
+            focalPoint="stack"
+            scale={arenaIntroScale}
+            muted={arenaIntroMuted}
+            loop={arenaIntroLoop}
+            playbackRate={arenaIntroSpeed}
+            masterVolume={volume}
+            playToken={arenaIntroPlayToken}
+            pauseToken={arenaIntroPauseToken}
+            restartToken={arenaIntroRestartToken}
+            seekSeconds={arenaIntroSeekSec}
+            onProgress={(info) => {
+              setArenaIntroTime(info.currentTime);
+              setArenaIntroDuration(info.duration);
+              setArenaIntroPhase(info.phase);
+              setArenaIntroPaused(info.paused);
+            }}
+          />
+        ) : activeWidget === 'sgssIntro' ? (
           <SgssIntroVideoStudio
             format={introFormat}
             fitMode={introFitMode}
@@ -1257,6 +1319,15 @@ export default function App() {
         {/* Mobile Mode Switch Strip */}
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 lg:hidden">
           <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[#12161f]/95 p-1 text-xs text-slate-200 border border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveWidget('arenaIntro')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'arenaIntro' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Arena Intro
+            </button>
             <button
               type="button"
               onClick={() => setActiveWidget('sgssIntro')}
@@ -1398,7 +1469,22 @@ export default function App() {
           </div>
 
           <div className="rounded-xl border border-white/10 bg-[#12161f]/95 px-4 py-2.5 text-right text-white shadow-md">
-            {activeWidget === 'sgssIntro' ? (
+            {activeWidget === 'arenaIntro' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  Arena Intro Video ·{' '}
+                  {arenaIntroPhase === 'rumble-popup'
+                    ? 'TRIVIA RUMBLE Pop-Up (Top)'
+                    : arenaIntroPhase === 'arena-connect-enter'
+                      ? 'Arena Loading Enters (Bottom)'
+                      : 'Unified Living Connection'}
+                </div>
+                <div className="font-mono text-base font-semibold tracking-tight text-sky-400 tabular-nums">
+                  {arenaIntroTime.toFixed(1)}s / {arenaIntroDuration.toFixed(1)}s ·{' '}
+                  {Math.round(arenaIntroScale * 100)}%
+                </div>
+              </>
+            ) : activeWidget === 'sgssIntro' ? (
               <>
                 <div className="text-[11px] font-medium text-slate-400">
                   Intro Video ·{' '}
@@ -1563,7 +1649,238 @@ export default function App() {
             </button>
           </div>
 
-          {activeWidget === 'sgssIntro' ? (
+          {activeWidget === 'arenaIntro' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (arenaIntroPaused) {
+                        setArenaIntroPlayToken((t) => t + 1);
+                      } else {
+                        setArenaIntroPauseToken((t) => t + 1);
+                      }
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-sky-400 whitespace-nowrap"
+                  >
+                    {arenaIntroPaused ? (
+                      <>
+                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                        Play
+                      </>
+                    ) : (
+                      <>
+                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                        Pause
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setArenaIntroRestartToken((t) => t + 1)}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Replay
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setArenaIntroMuted((m) => !m)}
+                    className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap ${
+                      !arenaIntroMuted
+                        ? 'border-sky-400/50 bg-sky-500/20 text-sky-300'
+                        : 'border-white/10 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    }`}
+                  >
+                    {arenaIntroMuted ? (
+                      <>
+                        <VolumeX className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        Muted
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                        Sound On
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setArenaIntroLoop((l) => !l)}
+                    className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap ${
+                      arenaIntroLoop
+                        ? 'border-sky-400/50 bg-sky-500/20 text-sky-300'
+                        : 'border-white/10 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    }`}
+                  >
+                    {arenaIntroLoop ? 'Loop: On' : 'Intro Once'}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="Arena intro video device format"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setArenaIntroFormat('desktop-compact');
+                        setArenaIntroFitMode('cover');
+                      }}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        arenaIntroFormat === 'desktop-compact'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+                      Desktop 16:9
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setArenaIntroFormat('phone-portrait');
+                        setArenaIntroFitMode('contain');
+                      }}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        arenaIntroFormat === 'phone-portrait'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                      Phone Fit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setArenaIntroFormat('phone-portrait-fill');
+                        setArenaIntroFitMode('cover');
+                      }}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        arenaIntroFormat === 'phone-portrait-fill'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                      Phone Cover
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setArenaIntroFormat('square');
+                        setArenaIntroFitMode('cover');
+                      }}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        arenaIntroFormat === 'square'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      1:1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setArenaIntroFormat('fullscreen');
+                        setArenaIntroFitMode('contain');
+                      }}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        arenaIntroFormat === 'fullscreen'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Full
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setArenaIntroScale((s) => Math.max(0.5, Number((s - 0.1).toFixed(2))))
+                      }
+                      title="Make video smaller (arena-intro-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Minus className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                    <span className="px-1.5 font-mono text-xs text-sky-400 tabular-nums">
+                      {Math.round(arenaIntroScale * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setArenaIntroScale((s) => Math.min(1.4, Number((s + 0.1).toFixed(2))))
+                      }
+                      title="Make video bigger (arena-intro-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-5 border-t border-white/10 pt-2.5">
+                <div className="flex flex-[2] items-center gap-3 min-w-[220px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Timeline
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={arenaIntroDuration || 6.5}
+                    step={0.05}
+                    value={arenaIntroTime}
+                    aria-label="Arena intro video timeline scrubber"
+                    onChange={(e) => setArenaIntroSeekSec(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((arenaIntroTime / (arenaIntroDuration || 6.5)) * 100).toFixed(1)}%, #334155 ${((arenaIntroTime / (arenaIntroDuration || 6.5)) * 100).toFixed(1)}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-20 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {arenaIntroTime.toFixed(1)}s / {arenaIntroDuration.toFixed(1)}s
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center gap-3 min-w-[160px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Speed
+                  </span>
+                  <input
+                    type="range"
+                    min={0.5}
+                    max={2.0}
+                    step={0.1}
+                    value={arenaIntroSpeed}
+                    aria-label="Arena intro video playback speed"
+                    onChange={(e) => setArenaIntroSpeed(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((arenaIntroSpeed - 0.5) / 1.5) * 100}%, #334155 ${((arenaIntroSpeed - 0.5) / 1.5) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {arenaIntroSpeed.toFixed(1)}x
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'sgssIntro' ? (
             <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">

@@ -83,6 +83,7 @@ export function PackageDrawer({
             <div className="flex max-w-[54vw] items-center gap-1 overflow-x-auto rounded-lg bg-slate-800/90 p-1">
               {(
                 [
+                  { id: 'arenaIntro', label: 'arena-intro-video' },
                   { id: 'sgssIntro', label: 'sgss-intro-video' },
                   { id: 'triviaSounds', label: 'trivia-sounds' },
                   { id: 'correctSound', label: 'correct-sound' },
@@ -217,7 +218,7 @@ export function PackageDrawer({
                   </div>
                   <p className="text-xs text-slate-400">
                     Included at <span className="font-mono text-slate-200">{selectedFile.path}</span>{' '}
-                    (1280x720 · 30fps · 6.00s).
+                    (1280x720 · 30fps).
                   </p>
                 </div>
               ) : selectedFile.assetUrl && selectedFile.language === 'audio' ? (

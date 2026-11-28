@@ -83,71 +83,134 @@ function createParticleGlowTexture() {
 }
 
 function createNebulaArenaTexture(maxAniso) {
-  const w = 1024;
-  const h = 512;
+  const w = 1536;
+  const h = 864;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
 
+  // Deep cosmic night sky to dark reflective arena floor gradient
   const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0.0, '#050811');
-  bg.addColorStop(0.55, '#0a101d');
-  bg.addColorStop(1.0, '#04060b');
+  bg.addColorStop(0.0, '#04060d');
+  bg.addColorStop(0.45, '#09101d');
+  bg.addColorStop(0.68, '#101828');
+  bg.addColorStop(0.75, '#0b101c');
+  bg.addColorStop(1.0, '#04060c');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Soft cyan/teal cosmic nebula clouds on upper-left & center
-  const cloud1 = ctx.createRadialGradient(220, 150, 20, 240, 160, 360);
-  cloud1.addColorStop(0.0, 'rgba(56, 189, 248, 0.22)');
-  cloud1.addColorStop(0.45, 'rgba(30, 64, 175, 0.12)');
-  cloud1.addColorStop(1.0, 'rgba(5, 8, 17, 0)');
-  ctx.fillStyle = cloud1;
+  // Upper-left luminous cyan/teal cosmic nebula clouds (matching reference sky)
+  const nebLeft1 = ctx.createRadialGradient(w * 0.16, h * 0.24, 10, w * 0.18, h * 0.26, w * 0.34);
+  nebLeft1.addColorStop(0.0, 'rgba(125, 211, 252, 0.34)');
+  nebLeft1.addColorStop(0.32, 'rgba(56, 189, 248, 0.20)');
+  nebLeft1.addColorStop(0.68, 'rgba(30, 58, 138, 0.12)');
+  nebLeft1.addColorStop(1.0, 'rgba(5, 8, 17, 0)');
+  ctx.fillStyle = nebLeft1;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle violet/indigo nebula on upper-right
-  const cloud2 = ctx.createRadialGradient(800, 130, 15, 790, 140, 320);
-  cloud2.addColorStop(0.0, 'rgba(129, 140, 248, 0.14)');
-  cloud2.addColorStop(0.5, 'rgba(88, 28, 135, 0.08)');
-  cloud2.addColorStop(1.0, 'rgba(5, 8, 17, 0)');
-  ctx.fillStyle = cloud2;
+  const nebLeft2 = ctx.createRadialGradient(w * 0.28, h * 0.16, 10, w * 0.28, h * 0.2, w * 0.22);
+  nebLeft2.addColorStop(0.0, 'rgba(186, 230, 253, 0.24)');
+  nebLeft2.addColorStop(0.45, 'rgba(56, 189, 248, 0.10)');
+  nebLeft2.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = nebLeft2;
   ctx.fillRect(0, 0, w, h);
 
-  // Distant futuristic arena/stadium silhouette arc on the right horizon
+  // Upper-right dusty violet/indigo cosmic nebula mist
+  const nebRight1 = ctx.createRadialGradient(w * 0.78, h * 0.22, 12, w * 0.76, h * 0.25, w * 0.3);
+  nebRight1.addColorStop(0.0, 'rgba(139, 92, 246, 0.22)');
+  nebRight1.addColorStop(0.45, 'rgba(88, 28, 135, 0.14)');
+  nebRight1.addColorStop(0.8, 'rgba(30, 41, 59, 0.08)');
+  nebRight1.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = nebRight1;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle dark cosmic dust lanes & bokeh stars
+  let seed = 7331;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let i = 0; i < 95; i++) {
+    const sx = rand() * w;
+    const sy = rand() * h * 0.65;
+    const sr = 0.7 + rand() * 2.1;
+    const alpha = 0.08 + rand() * 0.28;
+    ctx.fillStyle = i % 3 === 0 ? `rgba(186, 230, 253, ${alpha})` : `rgba(226, 232, 240, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Soft futuristic stadium / arena silhouette on the right horizon (out-of-focus depth)
   ctx.save();
-  ctx.globalAlpha = 0.22;
+  ctx.filter = 'blur(3.5px)';
+  ctx.globalAlpha = 0.34;
+  const stX = w * 0.72;
+  const stY = h * 0.65;
+
+  // Outer stadium roof rim
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.ellipse(stX, stY - 78, w * 0.22, h * 0.09, -0.04, Math.PI * 1.06, Math.PI * 1.94);
+  ctx.stroke();
+
+  // Mid structural ring
   ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.ellipse(stX, stY - 40, w * 0.23, h * 0.095, -0.04, Math.PI * 1.06, Math.PI * 1.94);
+  ctx.stroke();
+
+  // Lower tier ring
+  ctx.strokeStyle = '#64748b';
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.ellipse(760, 360, 220, 65, -0.05, Math.PI * 1.05, Math.PI * 1.92);
+  ctx.ellipse(stX, stY - 4, w * 0.24, h * 0.1, -0.04, Math.PI * 1.06, Math.PI * 1.94);
   ctx.stroke();
 
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(760, 392, 232, 70, -0.05, Math.PI * 1.05, Math.PI * 1.92);
-  ctx.stroke();
-
-  // Truss pillars along the stadium curve
-  for (let i = 0; i <= 10; i++) {
-    const a = Math.PI * (1.08 + (i / 10) * 0.8);
-    const x1 = 760 + Math.cos(a) * 218;
-    const y1 = 358 + Math.sin(a) * 64;
-    const x2 = 760 + Math.cos(a) * 234;
-    const y2 = 415 + Math.sin(a) * 72;
+  // Diagonal truss pillars & arena bay supports
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 5;
+  for (let i = 0; i <= 11; i++) {
+    const t = i / 11;
+    const a = Math.PI * (1.07 + t * 0.85);
+    const xTop = stX + Math.cos(a) * (w * 0.218);
+    const yTop = stY - 78 + Math.sin(a) * (h * 0.09);
+    const xBot = stX + Math.cos(a + 0.03) * (w * 0.244);
+    const yBot = stY + 14 + Math.sin(a + 0.03) * (h * 0.105);
     ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
+    ctx.moveTo(xTop, yTop);
+    ctx.lineTo(xBot, yBot);
     ctx.stroke();
   }
+
+  // Subtle illuminated stadium inner glow
+  const arenaGlow = ctx.createRadialGradient(stX, stY - 35, 10, stX, stY - 35, w * 0.18);
+  arenaGlow.addColorStop(0.0, 'rgba(186, 230, 253, 0.22)');
+  arenaGlow.addColorStop(0.6, 'rgba(100, 116, 139, 0.08)');
+  arenaGlow.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = arenaGlow;
+  ctx.fillRect(stX - w * 0.25, stY - h * 0.22, w * 0.5, h * 0.35);
   ctx.restore();
 
-  // Subtle horizon glow
-  const horizonGlow = ctx.createRadialGradient(512, 310, 40, 512, 310, 360);
-  horizonGlow.addColorStop(0.0, 'rgba(125, 211, 252, 0.18)');
-  horizonGlow.addColorStop(0.55, 'rgba(56, 189, 248, 0.06)');
-  horizonGlow.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = horizonGlow;
+  // Center atmospheric aura behind the emblem
+  const centerAura = ctx.createRadialGradient(w * 0.5, h * 0.42, 20, w * 0.5, h * 0.44, w * 0.34);
+  centerAura.addColorStop(0.0, 'rgba(125, 211, 252, 0.26)');
+  centerAura.addColorStop(0.45, 'rgba(56, 189, 248, 0.10)');
+  centerAura.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = centerAura;
   ctx.fillRect(0, 0, w, h);
+
+  // Soft atmospheric horizon mist band separating sky & glossy floor
+  const horizonBand = ctx.createLinearGradient(0, h * 0.58, 0, h * 0.82);
+  horizonBand.addColorStop(0.0, 'rgba(15, 23, 42, 0)');
+  horizonBand.addColorStop(0.45, 'rgba(51, 65, 85, 0.32)');
+  horizonBand.addColorStop(0.65, 'rgba(15, 23, 42, 0.55)');
+  horizonBand.addColorStop(1.0, 'rgba(5, 7, 14, 0.85)');
+  ctx.fillStyle = horizonBand;
+  ctx.fillRect(0, h * 0.58, w, h * 0.26);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -165,14 +228,14 @@ function createFloorGlowTexture() {
   const grad = ctx.createRadialGradient(
     size / 2,
     size / 2,
-    size * 0.04,
+    size * 0.03,
     size / 2,
     size / 2,
     size * 0.48,
   );
-  grad.addColorStop(0.0, 'rgba(125, 211, 252, 0.34)');
-  grad.addColorStop(0.32, 'rgba(56, 189, 248, 0.14)');
-  grad.addColorStop(0.65, 'rgba(212, 189, 137, 0.06)');
+  grad.addColorStop(0.0, 'rgba(148, 163, 184, 0.32)');
+  grad.addColorStop(0.28, 'rgba(125, 211, 252, 0.22)');
+  grad.addColorStop(0.58, 'rgba(56, 189, 248, 0.08)');
   grad.addColorStop(1.0, 'rgba(5, 8, 17, 0)');
 
   ctx.fillStyle = grad;
@@ -185,7 +248,7 @@ function createFloorGlowTexture() {
 
 function createMetallicTextTexture(text, progress, maxAniso) {
   const w = 2048;
-  const h = 320;
+  const h = 384;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -208,11 +271,11 @@ function drawMetallicText(ctx, w, h, text, progress) {
     ? `${label} (${Math.max(0, Math.min(100, Math.round(progress)))}%)`
     : label;
 
-  let fontSize = 112;
-  ctx.font = `600 ${fontSize}px "Outfit", "DM Sans", system-ui, -apple-system, sans-serif`;
-  while (ctx.measureText(fullLabel).width > w - 160 && fontSize > 48) {
+  let fontSize = 154;
+  ctx.font = `700 ${fontSize}px "Outfit", "DM Sans", system-ui, -apple-system, sans-serif`;
+  while (ctx.measureText(fullLabel).width > w - 80 && fontSize > 56) {
     fontSize -= 4;
-    ctx.font = `600 ${fontSize}px "Outfit", "DM Sans", system-ui, -apple-system, sans-serif`;
+    ctx.font = `700 ${fontSize}px "Outfit", "DM Sans", system-ui, -apple-system, sans-serif`;
   }
 
   ctx.textAlign = 'center';
@@ -223,45 +286,45 @@ function drawMetallicText(ctx, w, h, text, progress) {
 
   // Soft outer cyan-silver atmospheric glow behind letters
   ctx.save();
-  ctx.shadowColor = 'rgba(125, 211, 252, 0.42)';
-  ctx.shadowBlur = 24;
-  ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.shadowColor = 'rgba(125, 211, 252, 0.48)';
+  ctx.shadowBlur = 28;
+  ctx.fillStyle = 'rgba(186, 230, 253, 0.25)';
   ctx.fillText(fullLabel, centerX, centerY);
   ctx.restore();
 
   // Extruded dark chrome bevel depth layers
-  for (let d = 5; d >= 1; d--) {
-    ctx.fillStyle = d > 2 ? '#1e293b' : '#475569';
-    ctx.fillText(fullLabel, centerX, centerY + d * 1.8);
+  for (let d = 7; d >= 1; d--) {
+    ctx.fillStyle = d > 3 ? '#1e293b' : '#475569';
+    ctx.fillText(fullLabel, centerX, centerY + d * 2.0);
   }
 
   // Brushed silver-chrome metallic gradient face
   const faceGrad = ctx.createLinearGradient(0, centerY - fontSize * 0.55, 0, centerY + fontSize * 0.55);
-  faceGrad.addColorStop(0.0, '#f8fafc');
-  faceGrad.addColorStop(0.32, '#cbd5e1');
-  faceGrad.addColorStop(0.55, '#e2e8f0');
-  faceGrad.addColorStop(0.82, '#94a3b8');
-  faceGrad.addColorStop(1.0, '#f1f5f9');
+  faceGrad.addColorStop(0.0, '#ffffff');
+  faceGrad.addColorStop(0.28, '#dbeafe');
+  faceGrad.addColorStop(0.52, '#cbd5e1');
+  faceGrad.addColorStop(0.78, '#7c8aa0');
+  faceGrad.addColorStop(1.0, '#e2e8f0');
 
   ctx.fillStyle = faceGrad;
   ctx.fillText(fullLabel, centerX, centerY);
 
   // Subtle bright top rim highlight
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
   ctx.strokeText(fullLabel, centerX, centerY);
 
   // Optional progress bar beneath text when numeric progress is provided
   if (hasProgress) {
     const pct = Math.max(0, Math.min(100, progress)) / 100;
-    const barW = 760;
-    const barH = 14;
+    const barW = 880;
+    const barH = 16;
     const barX = (w - barW) / 2;
-    const barY = h * 0.78;
+    const barY = h * 0.8;
 
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.24)';
     ctx.beginPath();
-    ctx.roundRect(barX, barY, barW, barH, 7);
+    ctx.roundRect(barX, barY, barW, barH, 8);
     ctx.fill();
 
     if (pct > 0) {
@@ -271,7 +334,7 @@ function drawMetallicText(ctx, w, h, text, progress) {
       barGrad.addColorStop(1.0, '#e8d49c');
       ctx.fillStyle = barGrad;
       ctx.beginPath();
-      ctx.roundRect(barX, barY, Math.max(barH, barW * pct), barH, 7);
+      ctx.roundRect(barX, barY, Math.max(barH, barW * pct), barH, 8);
       ctx.fill();
     }
   }
@@ -536,42 +599,31 @@ export function createArenaLoading3DWidget(container, userOptions = {}) {
   let floorGlowMesh = null;
   if (options.showStudioFloor && !isTransparent) {
     const backdropTex = createNebulaArenaTexture(maxAniso);
-    const backdropGeo = new THREE.PlaneGeometry(24, 12);
+    const backdropGeo = new THREE.PlaneGeometry(34, 19.125);
     const backdropMat = new THREE.MeshBasicMaterial({
       map: backdropTex,
-      transparent: true,
-      opacity: 0.94,
+      transparent: false,
       depthWrite: false,
+      fog: false,
     });
     backdropMesh = new THREE.Mesh(backdropGeo, backdropMat);
-    backdropMesh.position.set(0, 0.4, -7.5);
+    backdropMesh.position.set(0, 0.15, -12.5);
+    backdropMesh.renderOrder = -2;
     scene.add(backdropMesh);
     disposables.push(backdropTex, backdropGeo, backdropMat);
 
-    const floorGeo = new THREE.PlaneGeometry(24, 24);
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x070b14,
-      roughness: 0.34,
-      metalness: 0.55,
-    });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -1.92;
-    floor.receiveShadow = !isSoftwareGl;
-    scene.add(floor);
-    disposables.push(floorGeo, floorMat);
-
     const glowTex = createFloorGlowTexture();
-    const glowGeo = new THREE.PlaneGeometry(5.6, 3.4);
+    const glowGeo = new THREE.PlaneGeometry(7.2, 3.8);
     const glowMat = new THREE.MeshBasicMaterial({
       map: glowTex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.85,
+      opacity: 0.9,
+      fog: false,
     });
     floorGlowMesh = new THREE.Mesh(glowGeo, glowMat);
     floorGlowMesh.rotation.x = -Math.PI / 2;
-    floorGlowMesh.position.set(0, -1.895, 0.15);
+    floorGlowMesh.position.set(0, -1.62, 0.15);
     scene.add(floorGlowMesh);
     disposables.push(glowTex, glowGeo, glowMat);
   }
@@ -631,14 +683,19 @@ export function createArenaLoading3DWidget(container, userOptions = {}) {
     plasmaMatBack,
   );
 
-  // Gyroscopic Multi-Ring Assembly
+  // Gyroscopic Multi-Ring Assembly (compact icon size balanced above enlarged title)
   const stageGroup = new THREE.Group();
-  stageGroup.position.set(0, 0.16, 0);
+  stageGroup.position.set(0, 0.08, 0);
   scene.add(stageGroup);
 
+  const iconScaleGroup = new THREE.Group();
+  iconScaleGroup.position.set(0, 0.44, 0);
+  iconScaleGroup.scale.setScalar(0.66);
+  stageGroup.add(iconScaleGroup);
+
   const ringAssembly = new THREE.Group();
-  ringAssembly.position.set(0, 0.25, 0);
-  stageGroup.add(ringAssembly);
+  ringAssembly.position.set(0, 0, 0);
+  iconScaleGroup.add(ringAssembly);
 
   // 1. Outer Champagne-Gold Beveled Ring
   const outerRingGeo = buildBeveledRingGeometry(1.36, 1.07, 0.24, 0.055);
@@ -756,21 +813,21 @@ export function createArenaLoading3DWidget(container, userOptions = {}) {
     hitProxyMat,
   );
 
-  // 8. 3D Floating Metallic Chrome Text ("Connecting to the Arena")
+  // 8. Enlarged 3D Floating Metallic Chrome Text ("Connecting to the Arena")
   const textBundle = createMetallicTextTexture(loadingText, progressValue, maxAniso);
-  const textGeo = new THREE.PlaneGeometry(4.5, 0.7);
+  const textGeo = new THREE.PlaneGeometry(6.3, 1.18);
   const textMat = new THREE.MeshStandardMaterial({
     map: textBundle.tex,
     transparent: true,
     alphaTest: 0.04,
-    roughness: 0.24,
-    metalness: 0.85,
+    roughness: 0.22,
+    metalness: 0.88,
     emissive: 0x7dd3fc,
-    emissiveIntensity: 0.16,
+    emissiveIntensity: 0.18,
     depthWrite: false,
   });
   const textMesh = new THREE.Mesh(textGeo, textMat);
-  textMesh.position.set(0, -1.42, 0.15);
+  textMesh.position.set(0, -0.92, 0.22);
   textMesh.visible = Boolean(options.showText);
   textMesh.renderOrder = 7;
   stageGroup.add(textMesh);
@@ -1002,7 +1059,7 @@ export function createArenaLoading3DWidget(container, userOptions = {}) {
       ringAssembly.scale.lerp(_targetScale, 1 - Math.exp(-12 * dt));
     }
 
-    ringAssembly.position.y = 0.25 + levitationY;
+    ringAssembly.position.y = levitationY;
 
     // Luminous inner energy ring + plasma shader turbulence
     const energyPulse = 0.75 + Math.sin(phase * 2.6) * 0.22 * amp + pulseBoost * 0.4;
@@ -1038,9 +1095,9 @@ export function createArenaLoading3DWidget(container, userOptions = {}) {
     }
     posAttr.needsUpdate = true;
 
-    // Gentle floating breath on 3D metallic text
-    textMesh.position.y = -1.42 + Math.sin(phase * 1.4 - 0.6) * 0.025 * amp;
-    textMat.emissiveIntensity = 0.14 + Math.sin(phase * 2.2) * 0.06 + pulseBoost * 0.22;
+    // Gentle floating breath on enlarged 3D metallic text
+    textMesh.position.y = -0.92 + Math.sin(phase * 1.4 - 0.6) * 0.025 * amp;
+    textMat.emissiveIntensity = 0.16 + Math.sin(phase * 2.2) * 0.06 + pulseBoost * 0.22;
 
     if (floorGlowMesh) {
       const glowScale = 1 - levitationY * 0.9 + pulseBoost * 0.14;

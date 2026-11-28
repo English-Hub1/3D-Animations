@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TRIVIA RUMBLE ELITE · Arena Intro Loading Video</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #04060d;
+        color: #e2e8f0;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .stage-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        max-width: 100%;
+      }
+      #arena-intro-stage {
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        max-width: 840px;
+      }
+      button {
+        background: #131b2c;
+        color: #e2e8f0;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 8px;
+        padding: 8px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #1e293b;
+      }
+      button.primary {
+        background: #38bdf8;
+        color: #082f49;
+        border-color: #38bdf8;
+      }
+      .status {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage-wrap">
+      <div id="arena-intro-stage"></div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="primary" id="btn-replay">Replay Intro</button>
+      <button type="button" id="btn-mute">Unmute Audio</button>
+      <button type="button" id="btn-desktop">Desktop (16:9)</button>
+      <button type="button" id="btn-phone-fit">Phone Portrait (Fit)</button>
+      <button type="button" id="btn-phone-fill">Phone Portrait (Cover)</button>
+      <button type="button" id="btn-square">Square (1:1)</button>
+      <button type="button" id="btn-smaller">Smaller -15%</button>
+      <button type="button" id="btn-bigger">Bigger +15%</button>
+    </div>
+
+    <div class="status" id="status-readout">Phase: rumble-popup · 0.0s / 6.5s</div>
+
+    <script type="module">
+      import { createArenaIntroVideo } from './arena-intro-video.js';
+
+      const stage = document.getElementById('arena-intro-stage');
+      const status = document.getElementById('status-readout');
+      const muteBtn = document.getElementById('btn-mute');
+
+      const intro = createArenaIntroVideo(stage, {
+        format: 'desktop-compact',
+        autoPlay: true,
+        loop: true,
+        muted: true,
+        showSkipButton: false,
+        onTimeUpdate: (ev) => {
+          status.textContent = `Phase: ${ev.phase} · ${ev.currentTime.toFixed(1)}s / ${ev.duration.toFixed(1)}s`;
+        },
+      });
+
+      document.getElementById('btn-replay').addEventListener('click', () => intro.restart());
+      muteBtn.addEventListener('click', () => {
+        const nextMuted = !intro.getState().muted;
+        intro.setMuted(nextMuted);
+        muteBtn.textContent = nextMuted ? 'Unmute Audio' : 'Mute Audio';
+      });
+      document.getElementById('btn-desktop').addEventListener('click', () =>
+        intro.setFormat('desktop-compact'),
+      );
+      document.getElementById('btn-phone-fit').addEventListener('click', () =>
+        intro.setFormat('phone-portrait'),
+      );
+      document.getElementById('btn-phone-fill').addEventListener('click', () =>
+        intro.setFormat('phone-portrait-fill'),
+      );
+      document.getElementById('btn-square').addEventListener('click', () =>
+        intro.setFormat('square'),
+      );
+      document.getElementById('btn-smaller').addEventListener('click', () =>
+        intro.makeSmaller(0.15),
+      );
+      document.getElementById('btn-bigger').addEventListener('click', () =>
+        intro.makeBigger(0.15),
+      );
+    </script>
+  </body>
+</html>

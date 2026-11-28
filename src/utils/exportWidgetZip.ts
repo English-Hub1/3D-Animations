@@ -132,7 +132,20 @@ import sgssIntroMp4Url from '../../sgss-intro-video/assets/sgss-intro.mp4?url';
 import sgssIntroWebmUrl from '../../sgss-intro-video/assets/sgss-intro.webm?url';
 import sgssIntroPosterUrl from '../../sgss-intro-video/assets/sgss-intro-poster.jpg?url';
 
+import arenaIntroHowToUseTxtRaw from '../../arena-intro-video/HOW_TO_USE_README.txt?raw';
+import arenaIntroReadmeRaw from '../../arena-intro-video/README.md?raw';
+import arenaIntroJsRaw from '../../arena-intro-video/arena-intro-video.js?raw';
+import arenaIntroDtsRaw from '../../arena-intro-video/arena-intro-video.d.ts?raw';
+import arenaIntroTsxRaw from '../../arena-intro-video/ArenaIntroVideo.tsx?raw';
+import arenaIntroSizingJsRaw from '../../arena-intro-video/arena-intro-sizing.js?raw';
+import arenaIntroSizingDtsRaw from '../../arena-intro-video/arena-intro-sizing.d.ts?raw';
+import arenaIntroExampleHtmlRaw from '../../arena-intro-video/example.html?raw';
+import arenaIntroMp4Url from '../../arena-intro-video/assets/trivia-rumble-arena-intro.mp4?url';
+import arenaIntroWebmUrl from '../../arena-intro-video/assets/trivia-rumble-arena-intro.webm?url';
+import arenaIntroPosterUrl from '../../arena-intro-video/assets/trivia-rumble-arena-poster.jpg?url';
+
 export type WidgetPackageId =
+  | 'arenaIntro'
   | 'sgssIntro'
   | 'triviaSounds'
   | 'correctSound'
@@ -194,6 +207,96 @@ export const WRONG_SOUND_WAV_URL = wrgWavUrl;
 export const SGSS_INTRO_MP4_URL = sgssIntroMp4Url;
 export const SGSS_INTRO_WEBM_URL = sgssIntroWebmUrl;
 export const SGSS_INTRO_POSTER_URL = sgssIntroPosterUrl;
+
+export const ARENA_INTRO_MP4_URL = arenaIntroMp4Url;
+export const ARENA_INTRO_WEBM_URL = arenaIntroWebmUrl;
+export const ARENA_INTRO_POSTER_URL = arenaIntroPosterUrl;
+
+export const ARENA_INTRO_PACKAGE: WidgetPackageBundle = {
+  id: 'arenaIntro',
+  folderName: 'arena-intro-video',
+  title: 'Arena Intro Video (TRIVIA RUMBLE + Connecting)',
+  zipFilename: 'arena-intro-video.zip',
+  files: [
+    {
+      path: 'arena-intro-video/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration & sizing guide for adding the intro video to any app or game.',
+      content: arenaIntroHowToUseTxtRaw,
+    },
+    {
+      path: 'arena-intro-video/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start Markdown reference for the arena-intro-video folder.',
+      content: arenaIntroReadmeRaw,
+    },
+    {
+      path: 'arena-intro-video/arena-intro-video.js',
+      name: 'arena-intro-video.js',
+      language: 'javascript',
+      description: 'Zero-dependency ES module player with mobile-safe inline autoplay, skip & fade-out.',
+      content: arenaIntroJsRaw,
+    },
+    {
+      path: 'arena-intro-video/arena-intro-video.d.ts',
+      name: 'arena-intro-video.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for arena-intro-video.js.',
+      content: arenaIntroDtsRaw,
+    },
+    {
+      path: 'arena-intro-video/ArenaIntroVideo.tsx',
+      name: 'ArenaIntroVideo.tsx',
+      language: 'tsx',
+      description: 'Drop-in React intro video component with format, fitMode & onEnded props.',
+      content: arenaIntroTsxRaw,
+    },
+    {
+      path: 'arena-intro-video/arena-intro-sizing.js',
+      name: 'arena-intro-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing code file for Portrait Phone (9:16), Landscape Desktop (16:9), & focal tracking.',
+      content: arenaIntroSizingJsRaw,
+    },
+    {
+      path: 'arena-intro-video/arena-intro-sizing.d.ts',
+      name: 'arena-intro-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for arena-intro-sizing.js.',
+      content: arenaIntroSizingDtsRaw,
+    },
+    {
+      path: 'arena-intro-video/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Standalone runnable HTML demo with Portrait Phone & Landscape Desktop toggles.',
+      content: arenaIntroExampleHtmlRaw,
+    },
+    {
+      path: 'arena-intro-video/assets/trivia-rumble-arena-intro.mp4',
+      name: 'assets/trivia-rumble-arena-intro.mp4',
+      language: 'video',
+      description: '6.5s 1280x720 H.264 MP4 video (TRIVIA RUMBLE ELITE pops up first on top -> Connecting to the Arena enters below).',
+      assetUrl: ARENA_INTRO_MP4_URL,
+    },
+    {
+      path: 'arena-intro-video/assets/trivia-rumble-arena-intro.webm',
+      name: 'assets/trivia-rumble-arena-intro.webm',
+      language: 'video',
+      description: '6.5s 1280x720 VP9 WebM video alternative with Opus stereo audio.',
+      assetUrl: ARENA_INTRO_WEBM_URL,
+    },
+    {
+      path: 'arena-intro-video/assets/trivia-rumble-arena-poster.jpg',
+      name: 'assets/trivia-rumble-arena-poster.jpg',
+      language: 'image',
+      description: 'High-res poster frame for instant display before playback begins.',
+      assetUrl: ARENA_INTRO_POSTER_URL,
+    },
+  ],
+};
 
 export const SGSS_INTRO_PACKAGE: WidgetPackageBundle = {
   id: 'sgssIntro',
@@ -1218,6 +1321,7 @@ export const VOLUME_PACKAGE: WidgetPackageBundle = {
 };
 
 export const WIDGET_PACKAGES: Record<WidgetPackageId, WidgetPackageBundle> = {
+  arenaIntro: ARENA_INTRO_PACKAGE,
   sgssIntro: SGSS_INTRO_PACKAGE,
   triviaSounds: TRIVIA_SOUNDS_PACKAGE,
   correctSound: CORRECT_SOUND_PACKAGE,
