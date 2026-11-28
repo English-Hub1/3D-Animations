@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trivia Response Sounds (Correct &amp; Wrong · 3s) — Live Demo</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0b0e16;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .panel {
+        width: min(620px, 100%);
+        background: #131926;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 22px;
+      }
+      p {
+        margin: 0 0 20px;
+        color: #94a3b8;
+        font-size: 14px;
+      }
+      .triggers {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      button {
+        padding: 13px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: #1e293b;
+        color: #f8fafc;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button.correct {
+        background: #10b981;
+        color: #052e23;
+        border-color: rgba(52, 211, 153, 0.7);
+      }
+      button.wrong {
+        background: #f43f5e;
+        color: #fff1f2;
+        border-color: rgba(251, 113, 133, 0.7);
+      }
+      .quiz {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 18px;
+      }
+      .options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      #status {
+        margin-top: 16px;
+        font-size: 13px;
+        color: #7dd3fc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <h1>Trivia Response Sounds (3.0s Each)</h1>
+      <p>Test both sounds directly or try the sample trivia question below:</p>
+
+      <div class="triggers">
+        <button id="btn-correct" class="correct">Play Correct Sound (3s)</button>
+        <button id="btn-wrong" class="wrong">Play Wrong Sound (3s)</button>
+      </div>
+
+      <div class="quiz">
+        <p><strong>Sample Quiz:</strong> Which ocean is the deepest on Earth?</p>
+        <div class="options">
+          <button data-answer="Atlantic">Atlantic Ocean</button>
+          <button data-answer="Pacific">Pacific Ocean</button>
+          <button data-answer="Indian">Indian Ocean</button>
+          <button data-answer="Arctic">Arctic Ocean</button>
+        </div>
+      </div>
+
+      <div id="status">Ready · Click any button to trigger a 3-second sound</div>
+    </div>
+
+    <script type="module">
+      import { createTriviaResponseSounds } from './trivia-response-sounds.js';
+
+      const status = document.getElementById('status');
+      const sounds = createTriviaResponseSounds({
+        volume: 0.85,
+        onPlay: ({ kind, mode, duration }) => {
+          status.textContent = `Playing ${kind.toUpperCase()} response (${mode} · ${duration.toFixed(1)}s)...`;
+        },
+        onEnd: ({ kind }) => {
+          status.textContent = `Finished ${kind.toUpperCase()} response (3.0s)`;
+        },
+      });
+
+      document.getElementById('btn-correct').addEventListener('click', () => sounds.playCorrect());
+      document.getElementById('btn-wrong').addEventListener('click', () => sounds.playWrong());
+
+      document.querySelectorAll('button[data-answer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isCorrect = btn.getAttribute('data-answer') === 'Pacific';
+          sounds.playForAnswer(isCorrect);
+        });
+      });
+    </script>
+  </body>
+</html>

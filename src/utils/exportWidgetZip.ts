@@ -88,7 +88,56 @@ import zcSizingJsRaw from '../../zoom-controls-3d-widget/zoom-controls-sizing.js
 import zcSizingDtsRaw from '../../zoom-controls-3d-widget/zoom-controls-sizing.d.ts?raw';
 import zcExampleHtmlRaw from '../../zoom-controls-3d-widget/example.html?raw';
 
+import alHowToUseTxtRaw from '../../arena-loading-3d-widget/HOW_TO_USE_README.txt?raw';
+import alReadmeRaw from '../../arena-loading-3d-widget/README.md?raw';
+import al3dJsRaw from '../../arena-loading-3d-widget/arena-loading-3d.js?raw';
+import al3dDtsRaw from '../../arena-loading-3d-widget/arena-loading-3d.d.ts?raw';
+import alReactWrapperRaw from '../../arena-loading-3d-widget/ArenaLoading3DWidget.tsx?raw';
+import alImageWidgetRaw from '../../arena-loading-3d-widget/arena-loading-image-widget.js?raw';
+import alImageWidgetDtsRaw from '../../arena-loading-3d-widget/arena-loading-image-widget.d.ts?raw';
+import alSizingJsRaw from '../../arena-loading-3d-widget/arena-loading-sizing.js?raw';
+import alSizingDtsRaw from '../../arena-loading-3d-widget/arena-loading-sizing.d.ts?raw';
+import alExampleHtmlRaw from '../../arena-loading-3d-widget/example.html?raw';
+
+import trsHowToUseTxtRaw from '../../trivia-response-sounds/HOW_TO_USE_README.txt?raw';
+import trsReadmeRaw from '../../trivia-response-sounds/README.md?raw';
+import trsJsRaw from '../../trivia-response-sounds/trivia-response-sounds.js?raw';
+import trsDtsRaw from '../../trivia-response-sounds/trivia-response-sounds.d.ts?raw';
+import trsTsxRaw from '../../trivia-response-sounds/TriviaResponseSounds.tsx?raw';
+import trsExampleHtmlRaw from '../../trivia-response-sounds/example.html?raw';
+
+import corHowToUseTxtRaw from '../../trivia-response-sounds/correct-response/HOW_TO_USE_README.txt?raw';
+import corJsRaw from '../../trivia-response-sounds/correct-response/correct-response-sound.js?raw';
+import corDtsRaw from '../../trivia-response-sounds/correct-response/correct-response-sound.d.ts?raw';
+import corTsxRaw from '../../trivia-response-sounds/correct-response/CorrectResponseSound.tsx?raw';
+import corExampleHtmlRaw from '../../trivia-response-sounds/correct-response/example.html?raw';
+import corWavUrl from '../../trivia-response-sounds/correct-response/correct-response.wav?url';
+
+import wrgHowToUseTxtRaw from '../../trivia-response-sounds/wrong-response/HOW_TO_USE_README.txt?raw';
+import wrgJsRaw from '../../trivia-response-sounds/wrong-response/wrong-response-sound.js?raw';
+import wrgDtsRaw from '../../trivia-response-sounds/wrong-response/wrong-response-sound.d.ts?raw';
+import wrgTsxRaw from '../../trivia-response-sounds/wrong-response/WrongResponseSound.tsx?raw';
+import wrgExampleHtmlRaw from '../../trivia-response-sounds/wrong-response/example.html?raw';
+import wrgWavUrl from '../../trivia-response-sounds/wrong-response/wrong-response.wav?url';
+
+import sgssIntroHowToUseTxtRaw from '../../sgss-intro-video/HOW_TO_USE_README.txt?raw';
+import sgssIntroReadmeRaw from '../../sgss-intro-video/README.md?raw';
+import sgssIntroJsRaw from '../../sgss-intro-video/sgss-intro-video.js?raw';
+import sgssIntroDtsRaw from '../../sgss-intro-video/sgss-intro-video.d.ts?raw';
+import sgssIntroTsxRaw from '../../sgss-intro-video/SgssIntroVideo.tsx?raw';
+import sgssIntroSizingJsRaw from '../../sgss-intro-video/sgss-intro-sizing.js?raw';
+import sgssIntroSizingDtsRaw from '../../sgss-intro-video/sgss-intro-sizing.d.ts?raw';
+import sgssIntroExampleHtmlRaw from '../../sgss-intro-video/example.html?raw';
+import sgssIntroMp4Url from '../../sgss-intro-video/assets/sgss-intro.mp4?url';
+import sgssIntroWebmUrl from '../../sgss-intro-video/assets/sgss-intro.webm?url';
+import sgssIntroPosterUrl from '../../sgss-intro-video/assets/sgss-intro-poster.jpg?url';
+
 export type WidgetPackageId =
+  | 'sgssIntro'
+  | 'triviaSounds'
+  | 'correctSound'
+  | 'wrongSound'
+  | 'arenaLoading'
   | 'zoomControls'
   | 'triviaRumble'
   | 'triviaChallenge'
@@ -135,6 +184,353 @@ export const TRIVIA_RUMBLE_BADGE_IMAGE_URL =
 
 export const ZOOM_CONTROLS_BADGE_IMAGE_URL =
   '/assets/aistudio/Gemini_Generated_Image_k41di1k41di1k41d_e5a66603.jfif';
+
+export const ARENA_LOADING_BADGE_IMAGE_URL =
+  '/assets/aistudio/Gemini_Generated_Image_x6zfxnx6zfxnx6zf_ee8ab551.jfif';
+
+export const CORRECT_SOUND_WAV_URL = corWavUrl;
+export const WRONG_SOUND_WAV_URL = wrgWavUrl;
+
+export const SGSS_INTRO_MP4_URL = sgssIntroMp4Url;
+export const SGSS_INTRO_WEBM_URL = sgssIntroWebmUrl;
+export const SGSS_INTRO_POSTER_URL = sgssIntroPosterUrl;
+
+export const SGSS_INTRO_PACKAGE: WidgetPackageBundle = {
+  id: 'sgssIntro',
+  folderName: 'sgss-intro-video',
+  title: 'SGSS Intro Video (Studio-to-Monitor)',
+  zipFilename: 'sgss-intro-video.zip',
+  files: [
+    {
+      path: 'sgss-intro-video/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration & sizing guide for adding the intro video to any app or game.',
+      content: sgssIntroHowToUseTxtRaw,
+    },
+    {
+      path: 'sgss-intro-video/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start Markdown reference for the sgss-intro-video folder.',
+      content: sgssIntroReadmeRaw,
+    },
+    {
+      path: 'sgss-intro-video/sgss-intro-video.js',
+      name: 'sgss-intro-video.js',
+      language: 'javascript',
+      description: 'Zero-dependency ES module player with mobile-safe inline autoplay, skip & fade-out.',
+      content: sgssIntroJsRaw,
+    },
+    {
+      path: 'sgss-intro-video/sgss-intro-video.d.ts',
+      name: 'sgss-intro-video.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for sgss-intro-video.js.',
+      content: sgssIntroDtsRaw,
+    },
+    {
+      path: 'sgss-intro-video/SgssIntroVideo.tsx',
+      name: 'SgssIntroVideo.tsx',
+      language: 'tsx',
+      description: 'Drop-in React intro video component with format, fitMode & onEnded props.',
+      content: sgssIntroTsxRaw,
+    },
+    {
+      path: 'sgss-intro-video/sgss-intro-sizing.js',
+      name: 'sgss-intro-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing code file for Portrait Phone (9:16), Landscape Desktop (16:9), & focal tracking.',
+      content: sgssIntroSizingJsRaw,
+    },
+    {
+      path: 'sgss-intro-video/sgss-intro-sizing.d.ts',
+      name: 'sgss-intro-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for sgss-intro-sizing.js.',
+      content: sgssIntroSizingDtsRaw,
+    },
+    {
+      path: 'sgss-intro-video/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Standalone runnable HTML demo with Portrait Phone & Landscape Desktop toggles.',
+      content: sgssIntroExampleHtmlRaw,
+    },
+    {
+      path: 'sgss-intro-video/assets/sgss-intro.mp4',
+      name: 'assets/sgss-intro.mp4',
+      language: 'video',
+      description: '6.0s 1280x720 H.264 MP4 video (living studio -> smooth push-in -> 100% monitor screen).',
+      assetUrl: SGSS_INTRO_MP4_URL,
+    },
+    {
+      path: 'sgss-intro-video/assets/sgss-intro.webm',
+      name: 'assets/sgss-intro.webm',
+      language: 'video',
+      description: '6.0s 1280x720 VP9 WebM video alternative with Opus stereo audio.',
+      assetUrl: SGSS_INTRO_WEBM_URL,
+    },
+    {
+      path: 'sgss-intro-video/assets/sgss-intro-poster.jpg',
+      name: 'assets/sgss-intro-poster.jpg',
+      language: 'image',
+      description: 'First-frame poster image for instant display before playback begins.',
+      assetUrl: SGSS_INTRO_POSTER_URL,
+    },
+  ],
+};
+
+export const CORRECT_SOUND_PACKAGE: WidgetPackageBundle = {
+  id: 'correctSound',
+  folderName: 'correct-response',
+  title: 'Correct Response Sound (3.0s)',
+  zipFilename: 'correct-response.zip',
+  files: [
+    {
+      path: 'correct-response/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration guide for adding the Correct sound to any app or game.',
+      content: corHowToUseTxtRaw,
+    },
+    {
+      path: 'correct-response/correct-response.wav',
+      name: 'correct-response.wav',
+      language: 'audio',
+      description: '3.00-second 44.1 kHz stereo PCM WAV celebratory victory chime.',
+      assetUrl: CORRECT_SOUND_WAV_URL,
+    },
+    {
+      path: 'correct-response/correct-response-sound.js',
+      name: 'correct-response-sound.js',
+      language: 'javascript',
+      description: 'Zero-dependency ES module playing correct-response.wav or Web Audio synth.',
+      content: corJsRaw,
+    },
+    {
+      path: 'correct-response/correct-response-sound.d.ts',
+      name: 'correct-response-sound.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for correct-response-sound.js.',
+      content: corDtsRaw,
+    },
+    {
+      path: 'correct-response/CorrectResponseSound.tsx',
+      name: 'CorrectResponseSound.tsx',
+      language: 'tsx',
+      description: 'Drop-in React hook (useCorrectResponseSound) and component.',
+      content: corTsxRaw,
+    },
+    {
+      path: 'correct-response/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Standalone runnable HTML test page for the Correct Response sound.',
+      content: corExampleHtmlRaw,
+    },
+  ],
+};
+
+export const WRONG_SOUND_PACKAGE: WidgetPackageBundle = {
+  id: 'wrongSound',
+  folderName: 'wrong-response',
+  title: 'Wrong Response Sound (3.0s)',
+  zipFilename: 'wrong-response.zip',
+  files: [
+    {
+      path: 'wrong-response/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration guide for adding the Wrong sound to any app or game.',
+      content: wrgHowToUseTxtRaw,
+    },
+    {
+      path: 'wrong-response/wrong-response.wav',
+      name: 'wrong-response.wav',
+      language: 'audio',
+      description: '3.00-second 44.1 kHz stereo PCM WAV descending wrong-answer tone.',
+      assetUrl: WRONG_SOUND_WAV_URL,
+    },
+    {
+      path: 'wrong-response/wrong-response-sound.js',
+      name: 'wrong-response-sound.js',
+      language: 'javascript',
+      description: 'Zero-dependency ES module playing wrong-response.wav or Web Audio synth.',
+      content: wrgJsRaw,
+    },
+    {
+      path: 'wrong-response/wrong-response-sound.d.ts',
+      name: 'wrong-response-sound.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for wrong-response-sound.js.',
+      content: wrgDtsRaw,
+    },
+    {
+      path: 'wrong-response/WrongResponseSound.tsx',
+      name: 'WrongResponseSound.tsx',
+      language: 'tsx',
+      description: 'Drop-in React hook (useWrongResponseSound) and component.',
+      content: wrgTsxRaw,
+    },
+    {
+      path: 'wrong-response/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Standalone runnable HTML test page for the Wrong Response sound.',
+      content: wrgExampleHtmlRaw,
+    },
+  ],
+};
+
+export const TRIVIA_SOUNDS_PACKAGE: WidgetPackageBundle = {
+  id: 'triviaSounds',
+  folderName: 'trivia-response-sounds',
+  title: 'Trivia Response Sounds (Correct & Wrong)',
+  zipFilename: 'trivia-response-sounds.zip',
+  files: [
+    {
+      path: 'trivia-response-sounds/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Master plain-text integration guide for both trivia response sounds.',
+      content: trsHowToUseTxtRaw,
+    },
+    {
+      path: 'trivia-response-sounds/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Markdown quick-start reference for the trivia-response-sounds folder.',
+      content: trsReadmeRaw,
+    },
+    {
+      path: 'trivia-response-sounds/trivia-response-sounds.js',
+      name: 'trivia-response-sounds.js',
+      language: 'javascript',
+      description: 'Unified controller combining both Correct and Wrong 3s response sounds.',
+      content: trsJsRaw,
+    },
+    {
+      path: 'trivia-response-sounds/trivia-response-sounds.d.ts',
+      name: 'trivia-response-sounds.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for trivia-response-sounds.js.',
+      content: trsDtsRaw,
+    },
+    {
+      path: 'trivia-response-sounds/TriviaResponseSounds.tsx',
+      name: 'TriviaResponseSounds.tsx',
+      language: 'tsx',
+      description: 'Drop-in React hook (useTriviaResponseSounds) and component.',
+      content: trsTsxRaw,
+    },
+    {
+      path: 'trivia-response-sounds/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Interactive 4-option trivia quiz demo testing both 3-second sounds.',
+      content: trsExampleHtmlRaw,
+    },
+    ...CORRECT_SOUND_PACKAGE.files.map((f) => ({
+      ...f,
+      path: `trivia-response-sounds/${f.path}`,
+      name: f.path,
+    })),
+    ...WRONG_SOUND_PACKAGE.files.map((f) => ({
+      ...f,
+      path: `trivia-response-sounds/${f.path}`,
+      name: f.path,
+    })),
+  ],
+};
+
+export const ARENA_LOADING_PACKAGE: WidgetPackageBundle = {
+  id: 'arenaLoading',
+  folderName: 'arena-loading-3d-widget',
+  title: 'Arena Loading 3D Emblem',
+  zipFilename: 'arena-loading-3d-widget.zip',
+  files: [
+    {
+      path: 'arena-loading-3d-widget/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration & sizing guide for any app or game.',
+      content: alHowToUseTxtRaw,
+    },
+    {
+      path: 'arena-loading-3d-widget/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start integration guide for the 3D Arena Loading widget.',
+      content: alReadmeRaw,
+    },
+    {
+      path: 'arena-loading-3d-widget/arena-loading-3d.js',
+      name: 'arena-loading-3d.js',
+      language: 'javascript',
+      description:
+        'Living Three.js gyroscopic gold & silver rings with cyan plasma aura & 3D text.',
+      content: al3dJsRaw,
+    },
+    {
+      path: 'arena-loading-3d-widget/arena-loading-3d.d.ts',
+      name: 'arena-loading-3d.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createArenaLoading3DWidget.',
+      content: al3dDtsRaw,
+    },
+    {
+      path: 'arena-loading-3d-widget/ArenaLoading3DWidget.tsx',
+      name: 'ArenaLoading3DWidget.tsx',
+      language: 'tsx',
+      description: 'Drop-in React wrapper accepting text, progress, motionMode & speed props.',
+      content: alReactWrapperRaw,
+    },
+    {
+      path: 'arena-loading-3d-widget/arena-loading-image-widget.js',
+      name: 'arena-loading-image-widget.js',
+      language: 'javascript',
+      description:
+        'Zero-dependency 2.5D animated loading widget using arena-loading-badge.jfif.',
+      content: alImageWidgetRaw,
+    },
+    {
+      path: 'arena-loading-3d-widget/arena-loading-image-widget.d.ts',
+      name: 'arena-loading-image-widget.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createArenaLoadingImageWidget.',
+      content: alImageWidgetDtsRaw,
+    },
+    {
+      path: 'arena-loading-3d-widget/arena-loading-sizing.js',
+      name: 'arena-loading-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing code file for making this 3D smaller or bigger.',
+      content: alSizingJsRaw,
+    },
+    {
+      path: 'arena-loading-3d-widget/arena-loading-sizing.d.ts',
+      name: 'arena-loading-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript types for arena-loading-sizing.js.',
+      content: alSizingDtsRaw,
+    },
+    {
+      path: 'arena-loading-3d-widget/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Runnable standalone HTML demo with motion presets & sizing buttons.',
+      content: alExampleHtmlRaw,
+    },
+    {
+      path: 'arena-loading-3d-widget/assets/arena-loading-badge.jfif',
+      name: 'assets/arena-loading-badge.jfif',
+      language: 'image',
+      description: 'Original 3D Connecting to the Arena image asset.',
+      assetUrl: ARENA_LOADING_BADGE_IMAGE_URL,
+    },
+  ],
+};
 
 export const ZOOM_CONTROLS_PACKAGE: WidgetPackageBundle = {
   id: 'zoomControls',
@@ -822,6 +1218,11 @@ export const VOLUME_PACKAGE: WidgetPackageBundle = {
 };
 
 export const WIDGET_PACKAGES: Record<WidgetPackageId, WidgetPackageBundle> = {
+  sgssIntro: SGSS_INTRO_PACKAGE,
+  triviaSounds: TRIVIA_SOUNDS_PACKAGE,
+  correctSound: CORRECT_SOUND_PACKAGE,
+  wrongSound: WRONG_SOUND_PACKAGE,
+  arenaLoading: ARENA_LOADING_PACKAGE,
   zoomControls: ZOOM_CONTROLS_PACKAGE,
   triviaRumble: TRIVIA_RUMBLE_PACKAGE,
   triviaChallenge: TRIVIA_CHALLENGE_PACKAGE,
@@ -833,7 +1234,7 @@ export const WIDGET_PACKAGES: Record<WidgetPackageId, WidgetPackageBundle> = {
 };
 
 export async function downloadWidgetFolderZip(
-  packageId: WidgetPackageId = 'zoomControls',
+  packageId: WidgetPackageId = 'arenaLoading',
 ): Promise<void> {
   const pkg = WIDGET_PACKAGES[packageId];
   const zip = new JSZip();

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, Download, FileCode2, FolderOpen, Image as ImageIcon, X } from 'lucide-react';
+import { Check, Copy, Download, FileCode2, Film, FolderOpen, Image as ImageIcon, Volume2, X } from 'lucide-react';
 import {
   WIDGET_PACKAGES,
   type WidgetPackageFile,
@@ -79,10 +79,15 @@ export function PackageDrawer({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1">
+          <div className="flex flex-wrap items-center gap-3 max-w-full">
+            <div className="flex max-w-[54vw] items-center gap-1 overflow-x-auto rounded-lg bg-slate-800/90 p-1">
               {(
                 [
+                  { id: 'sgssIntro', label: 'sgss-intro-video' },
+                  { id: 'triviaSounds', label: 'trivia-sounds' },
+                  { id: 'correctSound', label: 'correct-sound' },
+                  { id: 'wrongSound', label: 'wrong-sound' },
+                  { id: 'arenaLoading', label: 'arena-loading' },
                   { id: 'zoomControls', label: 'zoom-controls' },
                   { id: 'triviaRumble', label: 'trivia-rumble' },
                   { id: 'triviaChallenge', label: 'trivia-challenge' },
@@ -135,6 +140,8 @@ export function PackageDrawer({
               {pkg.files.map((file) => {
                 const isSelected = file.path === selectedFile.path;
                 const isImage = file.language === 'image';
+                const isAudio = file.language === 'audio';
+                const isVideo = file.language === 'video';
                 return (
                   <li key={file.path}>
                     <button
@@ -148,6 +155,10 @@ export function PackageDrawer({
                     >
                       {isImage ? (
                         <ImageIcon className="h-4 w-4 shrink-0 text-sky-400" aria-hidden="true" />
+                      ) : isVideo ? (
+                        <Film className="h-4 w-4 shrink-0 text-violet-400" aria-hidden="true" />
+                      ) : isAudio ? (
+                        <Volume2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
                       ) : (
                         <FileCode2 className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                       )}
@@ -190,7 +201,50 @@ export function PackageDrawer({
             </div>
 
             <div className="min-h-0 flex-1 overflow-auto p-5">
-              {selectedFile.assetUrl ? (
+              {selectedFile.assetUrl && selectedFile.language === 'video' ? (
+                <div className="flex h-full flex-col items-center justify-center gap-4 p-4">
+                  <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-[#060911] shadow-xl">
+                    <video
+                      key={selectedFile.path}
+                      src={selectedFile.assetUrl}
+                      controls
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="max-h-[48vh] w-auto"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    Included at <span className="font-mono text-slate-200">{selectedFile.path}</span>{' '}
+                    (1280x720 · 30fps · 6.00s).
+                  </p>
+                </div>
+              ) : selectedFile.assetUrl && selectedFile.language === 'audio' ? (
+                <div className="flex h-full flex-col items-center justify-center gap-5 p-6">
+                  <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border border-slate-700/80 bg-slate-900/90 p-6 shadow-xl">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-400">
+                      <Volume2 className="h-7 w-7" aria-hidden="true" />
+                    </div>
+                    <div className="text-center">
+                      <div className="font-mono text-sm font-semibold text-white">
+                        {selectedFile.name}
+                      </div>
+                      <div className="mt-1 text-xs text-slate-400">{selectedFile.description}</div>
+                    </div>
+                    <audio
+                      key={selectedFile.path}
+                      src={selectedFile.assetUrl}
+                      controls
+                      className="w-full"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    Included at <span className="font-mono text-slate-200">{selectedFile.path}</span>{' '}
+                    (44.1 kHz · 16-bit Stereo PCM · 3.00s).
+                  </p>
+                </div>
+              ) : selectedFile.assetUrl ? (
                 <div className="flex h-full flex-col items-center justify-center gap-4">
                   <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-900 shadow-lg">
                     <img

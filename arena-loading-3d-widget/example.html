@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arena Loading 3D — Connecting to the Arena Live Demo</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #050811;
+        color: #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        gap: 16px;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+      #arena-loader-slot {
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid rgba(125, 211, 252, 0.22);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: #101624;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      button {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: #1e293b;
+        color: #f1f5f9;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #334155;
+      }
+      input[type='text'] {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: #0f172a;
+        color: #f8fafc;
+        font-size: 13px;
+      }
+      #status {
+        font-size: 14px;
+        font-weight: 600;
+        color: #7dd3fc;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="arena-loader-slot"></div>
+    <div id="status">Motion: Gyro · Size: 680 x 408px</div>
+    <div class="bar">
+      <button id="m-gyro">Gyro</button>
+      <button id="m-pulse">Pulse</button>
+      <button id="m-warp">Warp</button>
+      <button id="m-tilt">Tilt</button>
+      <button id="btn-pulse">Energy Surge</button>
+      <button id="btn-smaller">Make Smaller (-)</button>
+      <button id="btn-bigger">Make Bigger (+)</button>
+      <input id="label-input" type="text" value="Connecting to the Arena" />
+    </div>
+
+    <script type="module">
+      import { createArenaLoading3DWidget } from './arena-loading-3d.js';
+      import { createArenaLoading3DSizer } from './arena-loading-sizing.js';
+
+      const slot = document.getElementById('arena-loader-slot');
+      const status = document.getElementById('status');
+
+      const sizer = createArenaLoading3DSizer(slot, 'lg');
+      const loader3D = createArenaLoading3DWidget(slot, {
+        text: 'Connecting to the Arena',
+        motionMode: 'gyro',
+      });
+
+      document.getElementById('m-gyro').onclick = () => {
+        loader3D.setMotionMode('gyro');
+        status.textContent = 'Motion: Gyro';
+      };
+      document.getElementById('m-pulse').onclick = () => {
+        loader3D.setMotionMode('pulse');
+        status.textContent = 'Motion: Pulse';
+      };
+      document.getElementById('m-warp').onclick = () => {
+        loader3D.setMotionMode('warp');
+        status.textContent = 'Motion: Warp';
+      };
+      document.getElementById('m-tilt').onclick = () => {
+        loader3D.setMotionMode('tilt');
+        status.textContent = 'Motion: Tilt';
+      };
+      document.getElementById('btn-pulse').onclick = () => loader3D.pulse(1.3);
+      document.getElementById('btn-smaller').onclick = () => {
+        const s = sizer.makeSmaller(0.2);
+        status.textContent = `Widget resized smaller: ${s.width} x ${s.height}px`;
+      };
+      document.getElementById('btn-bigger').onclick = () => {
+        const s = sizer.makeBigger(0.2);
+        status.textContent = `Widget resized bigger: ${s.width} x ${s.height}px`;
+      };
+      document.getElementById('label-input').oninput = (e) => {
+        loader3D.setText(e.target.value);
+      };
+    </script>
+  </body>
+</html>

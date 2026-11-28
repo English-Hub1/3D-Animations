@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Correct Response Sound (3s) — Standalone Demo</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0b111a;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .card {
+        width: min(520px, 100%);
+        background: #121a27;
+        border: 1px solid rgba(52, 211, 153, 0.28);
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        color: #6ee7b7;
+      }
+      p {
+        margin: 0 0 20px;
+        color: #94a3b8;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      button {
+        padding: 12px 18px;
+        border-radius: 10px;
+        border: 1px solid rgba(52, 211, 153, 0.5);
+        background: #10b981;
+        color: #052e23;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #1e293b;
+        color: #e2e8f0;
+        border-color: rgba(255, 255, 255, 0.14);
+      }
+      .status {
+        margin-top: 16px;
+        font-size: 13px;
+        color: #a7f3d0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Correct Response Sound (3.0s)</h1>
+      <p>
+        Celebratory ascending major-9th chime &amp; harmonic shimmer pad. Works with
+        <code>correct-response.wav</code> or zero-asset Web Audio synthesis.
+      </p>
+
+      <div class="row">
+        <button id="play-btn">Play Correct Sound (3s)</button>
+        <button id="synth-btn" class="secondary">Play Synth Mode</button>
+        <button id="stop-btn" class="secondary">Stop</button>
+      </div>
+
+      <div id="status" class="status">Ready</div>
+    </div>
+
+    <script type="module">
+      import { createCorrectResponseSound } from './correct-response-sound.js';
+
+      const status = document.getElementById('status');
+      const sound = createCorrectResponseSound({
+        volume: 0.85,
+        onPlay: ({ mode, duration }) => {
+          status.textContent = `Playing (${mode} mode · ${duration.toFixed(1)}s)...`;
+        },
+        onEnd: () => {
+          status.textContent = 'Finished (3.0s)';
+        },
+      });
+
+      document.getElementById('play-btn').addEventListener('click', () => sound.play());
+      document.getElementById('synth-btn').addEventListener('click', () => sound.play({ mode: 'synth' }));
+      document.getElementById('stop-btn').addEventListener('click', () => {
+        sound.stop();
+        status.textContent = 'Stopped';
+      });
+    </script>
+  </body>
+</html>

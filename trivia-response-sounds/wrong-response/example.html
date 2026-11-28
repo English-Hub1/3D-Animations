@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wrong Response Sound (3s) — Standalone Demo</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0d0b14;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .card {
+        width: min(520px, 100%);
+        background: #171222;
+        border: 1px solid rgba(251, 113, 133, 0.28);
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        color: #fda4af;
+      }
+      p {
+        margin: 0 0 20px;
+        color: #94a3b8;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      button {
+        padding: 12px 18px;
+        border-radius: 10px;
+        border: 1px solid rgba(251, 113, 133, 0.5);
+        background: #f43f5e;
+        color: #fff1f2;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #1e293b;
+        color: #e2e8f0;
+        border-color: rgba(255, 255, 255, 0.14);
+      }
+      .status {
+        margin-top: 16px;
+        font-size: 13px;
+        color: #fecdd3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Wrong Response Sound (3.0s)</h1>
+      <p>
+        Warm descending game-show brass-synth tone with expressive vibrato tail. Works with
+        <code>wrong-response.wav</code> or zero-asset Web Audio synthesis.
+      </p>
+
+      <div class="row">
+        <button id="play-btn">Play Wrong Sound (3s)</button>
+        <button id="synth-btn" class="secondary">Play Synth Mode</button>
+        <button id="stop-btn" class="secondary">Stop</button>
+      </div>
+
+      <div id="status" class="status">Ready</div>
+    </div>
+
+    <script type="module">
+      import { createWrongResponseSound } from './wrong-response-sound.js';
+
+      const status = document.getElementById('status');
+      const sound = createWrongResponseSound({
+        volume: 0.85,
+        onPlay: ({ mode, duration }) => {
+          status.textContent = `Playing (${mode} mode · ${duration.toFixed(1)}s)...`;
+        },
+        onEnd: () => {
+          status.textContent = 'Finished (3.0s)';
+        },
+      });
+
+      document.getElementById('play-btn').addEventListener('click', () => sound.play());
+      document.getElementById('synth-btn').addEventListener('click', () => sound.play({ mode: 'synth' }));
+      document.getElementById('stop-btn').addEventListener('click', () => {
+        sound.stop();
+        status.textContent = 'Stopped';
+      });
+    </script>
+  </body>
+</html>

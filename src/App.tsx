@@ -4,10 +4,13 @@ import {
   ChevronUp,
   Download,
   Minus,
+  Monitor,
   Music2,
+  Pause,
   Play,
   Plus,
   RotateCcw,
+  Smartphone,
   Sparkles,
   Square,
   Upload,
@@ -88,8 +91,26 @@ import {
   createZoomControlsImageWidget,
   type ZoomControlsImageController,
 } from '../zoom-controls-3d-widget/zoom-controls-image-widget.js';
-import { PackageDrawer } from './components/PackageDrawer';
 import {
+  createArenaLoading3DWidget,
+  type ArenaLoading3DController,
+  type ArenaLoadingMotionMode,
+} from '../arena-loading-3d-widget/arena-loading-3d.js';
+import {
+  createArenaLoadingImageWidget,
+  type ArenaLoadingImageController,
+} from '../arena-loading-3d-widget/arena-loading-image-widget.js';
+import { PackageDrawer } from './components/PackageDrawer';
+import { TriviaSoundsStudio } from './components/TriviaSoundsStudio';
+import { SgssIntroVideoStudio } from './components/SgssIntroVideoStudio';
+import type { SoundPlaybackMode } from '../trivia-response-sounds/trivia-response-sounds.js';
+import type { SgssIntroPhase } from '../sgss-intro-video/sgss-intro-video.js';
+import type {
+  SgssIntroFitMode,
+  SgssIntroVideoFormat,
+} from '../sgss-intro-video/sgss-intro-sizing.js';
+import {
+  ARENA_LOADING_BADGE_IMAGE_URL,
   downloadWidgetFolderZip,
   MUSIC_BADGE_IMAGE_URL,
   SGSS_BADGE_IMAGE_URL,
@@ -153,9 +174,39 @@ const ZOOM_MOTIONS: { id: ZoomControlsMotionMode; label: string }[] = [
   { id: 'tilt', label: 'Tilt' },
 ];
 
+const ARENA_LOADING_MOTIONS: { id: ArenaLoadingMotionMode; label: string }[] = [
+  { id: 'gyro', label: 'Gyro' },
+  { id: 'pulse', label: 'Pulse' },
+  { id: 'warp', label: 'Warp' },
+  { id: 'tilt', label: 'Tilt' },
+];
+
 export default function App() {
-  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('zoomControls');
+  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('sgssIntro');
   const [viewMode, setViewMode] = useState<ViewMode>('3d');
+
+  // SGSS Intro Video state
+  const [introFormat, setIntroFormat] = useState<SgssIntroVideoFormat>('desktop-compact');
+  const [introFitMode, setIntroFitMode] = useState<SgssIntroFitMode>('cover');
+  const [introScale, setIntroScale] = useState<number>(1.0);
+  const [introMuted, setIntroMuted] = useState<boolean>(true);
+  const [introLoop, setIntroLoop] = useState<boolean>(true);
+  const [introSpeed, setIntroSpeed] = useState<number>(1.0);
+  const [introPaused, setIntroPaused] = useState<boolean>(false);
+  const [introTime, setIntroTime] = useState<number>(0);
+  const [introDuration, setIntroDuration] = useState<number>(6.0);
+  const [introPhase, setIntroPhase] = useState<SgssIntroPhase>('studio-wide');
+  const [introPlayToken, setIntroPlayToken] = useState<number>(0);
+  const [introPauseToken, setIntroPauseToken] = useState<number>(0);
+  const [introRestartToken, setIntroRestartToken] = useState<number>(0);
+  const [introSeekSec, setIntroSeekSec] = useState<number | null>(null);
+
+  // Trivia Response Sounds state
+  const [soundPlaybackMode, setSoundPlaybackMode] = useState<SoundPlaybackMode>('auto');
+  const [activeSoundKind, setActiveSoundKind] = useState<'correct' | 'wrong' | null>(null);
+  const [soundPlayToken, setSoundPlayToken] = useState<number>(0);
+  const [soundPlayKindReq, setSoundPlayKindReq] = useState<'correct' | 'wrong' | null>(null);
+  const [soundStopToken, setSoundStopToken] = useState<number>(0);
 
   // Volume 3D state
   const [volume, setVolume] = useState<number>(75);
@@ -217,9 +268,19 @@ export default function App() {
   const [zoomScale, setZoomScale] = useState<number>(1.0);
   const [hoveredZoomBtn, setHoveredZoomBtn] = useState<ZoomButtonId | null>(null);
 
+  // Arena Loading 3D state
+  const [arenaText, setArenaText] = useState<string>('Connecting to the Arena');
+  const [arenaMotion, setArenaMotion] = useState<ArenaLoadingMotionMode>('gyro');
+  const [arenaSpeed, setArenaSpeed] = useState<number>(1.0);
+  const [arenaIntensity, setArenaIntensity] = useState<number>(1.0);
+  const [arenaScale, setArenaScale] = useState<number>(1.0);
+  const [arenaShowProgress, setArenaShowProgress] = useState<boolean>(false);
+  const [arenaProgress, setArenaProgress] = useState<number>(64);
+
   // Shared UI state
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [packageOpen, setPackageOpen] = useState<boolean>(false);
+  const [packageDrawerTarget, setPackageDrawerTarget] = useState<WidgetPackageId>('triviaSounds');
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -244,6 +305,8 @@ export default function App() {
   const rumbleImageRef = useRef<TriviaRumbleEliteImageController | null>(null);
   const zoomWidgetRef = useRef<ZoomControls3DController | null>(null);
   const zoomImageRef = useRef<ZoomControlsImageController | null>(null);
+  const arenaWidgetRef = useRef<ArenaLoading3DController | null>(null);
+  const arenaImageRef = useRef<ArenaLoadingImageController | null>(null);
 
   const volumeRef = useRef(volume);
   volumeRef.current = volume;
@@ -251,6 +314,11 @@ export default function App() {
   zoomLevelRef.current = zoomLevel;
 
   const isDarkTheme =
+    activeWidget === 'sgssIntro' ||
+    activeWidget === 'triviaSounds' ||
+    activeWidget === 'correctSound' ||
+    activeWidget === 'wrongSound' ||
+    activeWidget === 'arenaLoading' ||
     activeWidget === 'triviaRumble' ||
     activeWidget === 'triviaChallenge' ||
     activeWidget === 'music' ||
@@ -258,11 +326,34 @@ export default function App() {
 
   // Mount Three.js 3D Widget for the active subject
   useEffect(() => {
-    if (viewMode !== '3d') return;
+    if (viewMode !== '3d' || activeWidget === 'triviaSounds' || activeWidget === 'sgssIntro') return;
     const mount = canvasMountRef.current;
     if (!mount) return;
 
     setContextLost(false);
+
+    if (activeWidget === 'arenaLoading') {
+      const aController = createArenaLoading3DWidget(mount, {
+        text: arenaText,
+        progress: arenaShowProgress ? arenaProgress : null,
+        motionMode: arenaMotion,
+        speed: arenaSpeed,
+        intensity: arenaIntensity,
+        background: '#060911',
+        showStudioFloor: true,
+        showText: true,
+        enableOrbit: true,
+        enableSoundFeedback: true,
+        masterVolume: volumeRef.current,
+        onContextLost: (lost) => setContextLost(lost),
+      });
+      arenaWidgetRef.current = aController;
+
+      return () => {
+        aController.destroy();
+        arenaWidgetRef.current = null;
+      };
+    }
 
     if (activeWidget === 'zoomControls') {
       const zController = createZoomControls3DWidget(mount, {
@@ -453,9 +544,27 @@ export default function App() {
 
   // Mount 2.5D Interactive Image Widget for the active subject
   useEffect(() => {
-    if (viewMode !== 'image') return;
+    if (viewMode !== 'image' || activeWidget === 'triviaSounds' || activeWidget === 'sgssIntro') return;
     const mount = imageMountRef.current;
     if (!mount) return;
+
+    if (activeWidget === 'arenaLoading') {
+      const aImgCtrl = createArenaLoadingImageWidget(mount, {
+        imageSrc: ARENA_LOADING_BADGE_IMAGE_URL,
+        text: arenaText,
+        progress: arenaShowProgress ? arenaProgress : null,
+        motionMode: arenaMotion,
+        speed: arenaSpeed,
+        intensity: arenaIntensity,
+        masterVolume: volumeRef.current,
+        enableSoundFeedback: true,
+      });
+      arenaImageRef.current = aImgCtrl;
+      return () => {
+        aImgCtrl.destroy();
+        arenaImageRef.current = null;
+      };
+    }
 
     if (activeWidget === 'zoomControls') {
       const zImgCtrl = createZoomControlsImageWidget(mount, {
@@ -698,6 +807,32 @@ export default function App() {
   }, [zoomIntensity]);
 
   useEffect(() => {
+    arenaWidgetRef.current?.setMotionMode(arenaMotion);
+    arenaImageRef.current?.setMotionMode(arenaMotion);
+  }, [arenaMotion]);
+
+  useEffect(() => {
+    arenaWidgetRef.current?.setSpeed(arenaSpeed);
+    arenaImageRef.current?.setSpeed(arenaSpeed);
+  }, [arenaSpeed]);
+
+  useEffect(() => {
+    arenaWidgetRef.current?.setIntensity(arenaIntensity);
+    arenaImageRef.current?.setIntensity(arenaIntensity);
+  }, [arenaIntensity]);
+
+  useEffect(() => {
+    arenaWidgetRef.current?.setText(arenaText);
+    arenaImageRef.current?.setText(arenaText);
+  }, [arenaText]);
+
+  useEffect(() => {
+    const nextProg = arenaShowProgress ? arenaProgress : null;
+    arenaWidgetRef.current?.setProgress(nextProg);
+    arenaImageRef.current?.setProgress(nextProg);
+  }, [arenaShowProgress, arenaProgress]);
+
+  useEffect(() => {
     sgssWidgetRef.current?.setMasterVolume(volume);
     sgssImageRef.current?.setMasterVolume(volume);
     supportWidgetRef.current?.setMasterVolume(volume);
@@ -710,6 +845,8 @@ export default function App() {
     rumbleImageRef.current?.setMasterVolume(volume);
     zoomWidgetRef.current?.setMasterVolume(volume);
     zoomImageRef.current?.setMasterVolume(volume);
+    arenaWidgetRef.current?.setMasterVolume(volume);
+    arenaImageRef.current?.setMasterVolume(volume);
   }, [volume]);
 
   // Stop active audio loops when switching away
@@ -821,6 +958,7 @@ export default function App() {
     challengeWidgetRef.current?.resetCamera();
     rumbleWidgetRef.current?.resetCamera();
     zoomWidgetRef.current?.resetCamera();
+    arenaWidgetRef.current?.resetCamera();
   }, []);
 
   const handleDownloadZip = useCallback(
@@ -839,67 +977,81 @@ export default function App() {
   );
 
   const activeFolderZipLabel =
-    activeWidget === 'zoomControls'
-      ? 'Download Zoom 3D (.zip)'
-      : activeWidget === 'triviaRumble'
-        ? 'Download Rumble 3D (.zip)'
-        : activeWidget === 'triviaChallenge'
-          ? 'Download Trivia Monitor (.zip)'
-          : activeWidget === 'trivia'
-            ? 'Download Trivia Folder (.zip)'
-            : activeWidget === 'music'
-              ? 'Download Music Folder (.zip)'
-              : activeWidget === 'support'
-                ? 'Download Support Folder (.zip)'
-                : activeWidget === 'sgss'
-                  ? 'Download SGSS Folder (.zip)'
-                  : 'Download Volume Folder (.zip)';
+    activeWidget === 'sgssIntro'
+      ? 'Download Intro Video (.zip)'
+      : activeWidget === 'triviaSounds'
+      ? 'Download Trivia Sounds (.zip)'
+      : activeWidget === 'arenaLoading'
+        ? 'Download Arena Loading (.zip)'
+        : activeWidget === 'zoomControls'
+          ? 'Download Zoom 3D (.zip)'
+          : activeWidget === 'triviaRumble'
+            ? 'Download Rumble 3D (.zip)'
+            : activeWidget === 'triviaChallenge'
+              ? 'Download Trivia Monitor (.zip)'
+              : activeWidget === 'trivia'
+                ? 'Download Trivia Folder (.zip)'
+                : activeWidget === 'music'
+                  ? 'Download Music Folder (.zip)'
+                  : activeWidget === 'support'
+                    ? 'Download Support Folder (.zip)'
+                    : activeWidget === 'sgss'
+                      ? 'Download SGSS Folder (.zip)'
+                      : 'Download Volume Folder (.zip)';
 
   const fallbackImage =
-    activeWidget === 'zoomControls'
-      ? ZOOM_CONTROLS_BADGE_IMAGE_URL
-      : activeWidget === 'triviaRumble'
-        ? TRIVIA_RUMBLE_BADGE_IMAGE_URL
-        : activeWidget === 'triviaChallenge'
-          ? TRIVIA_CHALLENGE_BADGE_IMAGE_URL
-          : activeWidget === 'music'
-            ? MUSIC_BADGE_IMAGE_URL
-            : activeWidget === 'support'
-              ? SUPPORT_BADGE_IMAGE_URL
-              : activeWidget === 'sgss'
-                ? SGSS_BADGE_IMAGE_URL
-                : VOLUME_BADGE_IMAGE_URL;
+    activeWidget === 'arenaLoading'
+      ? ARENA_LOADING_BADGE_IMAGE_URL
+      : activeWidget === 'zoomControls'
+        ? ZOOM_CONTROLS_BADGE_IMAGE_URL
+        : activeWidget === 'triviaRumble'
+          ? TRIVIA_RUMBLE_BADGE_IMAGE_URL
+          : activeWidget === 'triviaChallenge'
+            ? TRIVIA_CHALLENGE_BADGE_IMAGE_URL
+            : activeWidget === 'music'
+              ? MUSIC_BADGE_IMAGE_URL
+              : activeWidget === 'support'
+                ? SUPPORT_BADGE_IMAGE_URL
+                : activeWidget === 'sgss'
+                  ? SGSS_BADGE_IMAGE_URL
+                  : VOLUME_BADGE_IMAGE_URL;
 
   const hoverInstruction =
-    activeWidget === 'zoomControls'
-      ? hoveredZoomBtn === 'zoom-in'
-        ? 'Zoom In (i+ Button · Click to zoom in (+15%)'
-        : hoveredZoomBtn === 'zoom-out'
-          ? 'Zoom Out (i- Button · Click to zoom out (-15%)'
-          : 'Click (i+ to Zoom In or (i- to Zoom Out · Drag to orbit · Resize below'
-      : activeWidget === 'triviaRumble'
-        ? lastRumbleChar
-          ? `Ignited "${lastRumbleChar}" blue-flame flare · Click any letter or drag to orbit`
-          : 'Click any forged gold 3D letter for blue-flame flare & bass chime · Drag to orbit'
-        : activeWidget === 'triviaChallenge'
-          ? lastChallengePick?.letter
-            ? `Selected ${lastChallengePick.letter}: ${lastChallengePick.text} (${lastChallengePick.isCorrect ? 'Correct!' : 'Incorrect'}) · Drag to orbit`
-            : 'Click A, B, C, or D directly on the 3D monitor · Drag to orbit · Switch motion modes below'
-          : activeWidget === 'trivia'
-            ? 'Simulate a Correct or Incorrect trivia selection below · Click plaque for chime & sparkle burst'
-            : activeWidget === 'volume'
-              ? hoveredZone
-                ? ZONE_LABELS[hoveredZone] ?? 'Click to adjust volume'
-                : 'Click speaker, waves, or plate to adjust volume · Drag to orbit'
-              : activeWidget === 'sgss'
-                ? lastSgssLetter
-                  ? `Triggered "${lastSgssLetter}" harmonic ripple · Click any letter or drag to orbit`
-                  : 'Click any 3D letter for ripple & chord · Drag to orbit'
-                : activeWidget === 'support'
-                  ? lastSupportLetter
-                    ? `Triggered "${lastSupportLetter}" ripple · Switch between 8 live motions below`
-                    : 'Click plaque for ripple & chime · Move pointer for Tilt mode · Drag to orbit'
-                  : 'Play Demo Song or load an MP3/WAV below · Motion speed scales live with song loudness';
+    activeWidget === 'sgssIntro'
+      ? '6.0s Intro Video: Living Studio -> Camera Push-In -> 100% Monitor Screen · Test Portrait Phone & Landscape Desktop sizing below'
+      : activeWidget === 'triviaSounds'
+      ? 'Audition both 3.0s Trivia Response Sounds · Download the full folder or either individual sound folder (.zip)'
+      : activeWidget === 'arenaLoading'
+      ? 'Click the 3D gyroscopic rings for a cyan energy surge · Drag to orbit · Resize or edit text below'
+      : activeWidget === 'zoomControls'
+        ? hoveredZoomBtn === 'zoom-in'
+          ? 'Zoom In (i+ Button · Click to zoom in (+15%)'
+          : hoveredZoomBtn === 'zoom-out'
+            ? 'Zoom Out (i- Button · Click to zoom out (-15%)'
+            : 'Click (i+ to Zoom In or (i- to Zoom Out · Drag to orbit · Resize below'
+        : activeWidget === 'triviaRumble'
+          ? lastRumbleChar
+            ? `Ignited "${lastRumbleChar}" blue-flame flare · Click any letter or drag to orbit`
+            : 'Click any forged gold 3D letter for blue-flame flare & bass chime · Drag to orbit'
+          : activeWidget === 'triviaChallenge'
+            ? lastChallengePick?.letter
+              ? `Selected ${lastChallengePick.letter}: ${lastChallengePick.text} (${lastChallengePick.isCorrect ? 'Correct!' : 'Incorrect'}) · Drag to orbit`
+              : 'Click A, B, C, or D directly on the 3D monitor · Drag to orbit · Switch motion modes below'
+            : activeWidget === 'trivia'
+              ? 'Simulate a Correct or Incorrect trivia selection below · Click plaque for chime & sparkle burst'
+              : activeWidget === 'volume'
+                ? hoveredZone
+                  ? ZONE_LABELS[hoveredZone] ?? 'Click to adjust volume'
+                  : 'Click speaker, waves, or plate to adjust volume · Drag to orbit'
+                : activeWidget === 'sgss'
+                  ? lastSgssLetter
+                    ? `Triggered "${lastSgssLetter}" harmonic ripple · Click any letter or drag to orbit`
+                    : 'Click any 3D letter for ripple & chord · Drag to orbit'
+                  : activeWidget === 'support'
+                    ? lastSupportLetter
+                      ? `Triggered "${lastSupportLetter}" ripple · Switch between 8 live motions below`
+                      : 'Click plaque for ripple & chime · Move pointer for Tilt mode · Drag to orbit'
+                    : 'Play Demo Song or load an MP3/WAV below · Motion speed scales live with song loudness';
 
   const formatTitleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -930,12 +1082,15 @@ export default function App() {
 
         <nav
           aria-label="Workspace navigation"
-          className={`hidden lg:flex items-center gap-4 text-sm font-medium ${
+          className={`hidden lg:flex items-center gap-3 overflow-x-auto text-sm font-medium ${
             isDarkTheme ? 'text-slate-400' : 'text-slate-600'
           }`}
         >
           {(
             [
+              { id: 'sgssIntro', label: 'Intro Video' },
+              { id: 'triviaSounds', label: 'Trivia Sounds' },
+              { id: 'arenaLoading', label: 'Arena Loading' },
               { id: 'zoomControls', label: 'Zoom 3D' },
               { id: 'triviaRumble', label: 'Rumble Elite' },
               { id: 'triviaChallenge', label: 'Challenge 3D' },
@@ -965,7 +1120,10 @@ export default function App() {
           ))}
           <button
             type="button"
-            onClick={() => setPackageOpen(true)}
+            onClick={() => {
+              setPackageDrawerTarget(activeWidget);
+              setPackageOpen(true);
+            }}
             className={`cursor-pointer border-b-2 border-transparent py-1 transition-colors whitespace-nowrap shrink-0 ${
               isDarkTheme ? 'hover:text-white' : 'hover:text-slate-900'
             }`}
@@ -991,9 +1149,47 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Unobstructed 3D / 2.5D Viewport */}
+      {/* Main Unobstructed 3D / Video Viewport */}
       <main className="relative min-h-0 flex-1 overflow-hidden">
-        {viewMode === '3d' ? (
+        {activeWidget === 'sgssIntro' ? (
+          <SgssIntroVideoStudio
+            format={introFormat}
+            fitMode={introFitMode}
+            focalPoint="monitor"
+            scale={introScale}
+            muted={introMuted}
+            loop={introLoop}
+            playbackRate={introSpeed}
+            masterVolume={volume}
+            playToken={introPlayToken}
+            pauseToken={introPauseToken}
+            restartToken={introRestartToken}
+            seekSeconds={introSeekSec}
+            onProgress={(info) => {
+              setIntroTime(info.currentTime);
+              setIntroDuration(info.duration);
+              setIntroPhase(info.phase);
+              setIntroPaused(info.paused);
+            }}
+          />
+        ) : activeWidget === 'triviaSounds' ? (
+          <TriviaSoundsStudio
+            masterVolume={volume}
+            playbackMode={soundPlaybackMode}
+            activeSound={activeSoundKind}
+            playToken={soundPlayToken}
+            playKindRequest={soundPlayKindReq}
+            stopToken={soundStopToken}
+            onActiveSoundChange={setActiveSoundKind}
+            onDownloadZip={handleDownloadZip}
+            onOpenPackage={(pkgId) => {
+              setActiveWidget((prev) => prev);
+              setPackageDrawerTarget(pkgId);
+              setPackageOpen(true);
+            }}
+            isDownloading={isDownloading}
+          />
+        ) : viewMode === '3d' ? (
           contextLost ? (
             <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-8 text-center">
               {activeWidget === 'trivia' ? (
@@ -1020,13 +1216,15 @@ export default function App() {
             <div
               className="flex h-full w-full items-center justify-center transition-transform duration-200"
               style={
-                activeWidget === 'zoomControls'
-                  ? { transform: `scale(${zoomScale.toFixed(2)})` }
-                  : activeWidget === 'triviaRumble'
-                    ? { transform: `scale(${rumbleScale.toFixed(2)})` }
-                    : activeWidget === 'triviaChallenge'
-                      ? { transform: `scale(${challengeScale.toFixed(2)})` }
-                      : undefined
+                activeWidget === 'arenaLoading'
+                  ? { transform: `scale(${arenaScale.toFixed(2)})` }
+                  : activeWidget === 'zoomControls'
+                    ? { transform: `scale(${zoomScale.toFixed(2)})` }
+                    : activeWidget === 'triviaRumble'
+                      ? { transform: `scale(${rumbleScale.toFixed(2)})` }
+                      : activeWidget === 'triviaChallenge'
+                        ? { transform: `scale(${challengeScale.toFixed(2)})` }
+                        : undefined
               }
             >
               <div
@@ -1042,13 +1240,15 @@ export default function App() {
               ref={imageMountRef}
               className="h-full w-full max-w-3xl transition-transform duration-200"
               style={
-                activeWidget === 'zoomControls'
-                  ? { transform: `scale(${zoomScale.toFixed(2)})` }
-                  : activeWidget === 'triviaRumble'
-                    ? { transform: `scale(${rumbleScale.toFixed(2)})` }
-                    : activeWidget === 'triviaChallenge'
-                      ? { transform: `scale(${challengeScale.toFixed(2)})` }
-                      : undefined
+                activeWidget === 'arenaLoading'
+                  ? { transform: `scale(${arenaScale.toFixed(2)})` }
+                  : activeWidget === 'zoomControls'
+                    ? { transform: `scale(${zoomScale.toFixed(2)})` }
+                    : activeWidget === 'triviaRumble'
+                      ? { transform: `scale(${rumbleScale.toFixed(2)})` }
+                      : activeWidget === 'triviaChallenge'
+                        ? { transform: `scale(${challengeScale.toFixed(2)})` }
+                        : undefined
               }
             />
           </div>
@@ -1057,6 +1257,33 @@ export default function App() {
         {/* Mobile Mode Switch Strip */}
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 lg:hidden">
           <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[#12161f]/95 p-1 text-xs text-slate-200 border border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveWidget('sgssIntro')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'sgssIntro' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Intro Video
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveWidget('triviaSounds')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'triviaSounds' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Sounds
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveWidget('arenaLoading')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'arenaLoading' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Loading
+            </button>
             <button
               type="button"
               onClick={() => setActiveWidget('zoomControls')}
@@ -1131,7 +1358,10 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setPackageOpen(true)}
+              onClick={() => {
+                setPackageDrawerTarget(activeWidget);
+                setPackageOpen(true);
+              }}
               className="rounded-md px-2.5 py-1 whitespace-nowrap"
             >
               Files
@@ -1150,23 +1380,71 @@ export default function App() {
           >
             {viewMode === '3d'
               ? hoverInstruction
-              : activeWidget === 'zoomControls'
-                ? 'Click left (i+ to Zoom In or right (i- to Zoom Out · Move pointer for 3D parallax'
-                : activeWidget === 'triviaRumble'
-                  ? 'Move pointer for 3D parallax · Click image for blue-flame flare · Resize below'
-                  : activeWidget === 'triviaChallenge'
-                    ? 'Move pointer for 3D parallax · Click monitor for chime & bounce · Resize below'
-                    : activeWidget === 'trivia'
-                      ? 'Switch Correct / Incorrect or entrance motion below to test the 2.5D card'
-                      : activeWidget === 'volume'
-                        ? 'Click main speaker (+10%), wave arcs (35/70/100%), or small speaker (-10%)'
-                        : activeWidget === 'music'
-                          ? 'Play Demo Song or load an audio track · Image speed & glow scale with loudness'
-                          : 'Move pointer for 3D parallax · Click badge for harmonic bounce'}
+              : activeWidget === 'arenaLoading'
+                ? 'Move pointer for 3D parallax · Click emblem for cyan energy surge · Resize below'
+                : activeWidget === 'zoomControls'
+                  ? 'Click left (i+ to Zoom In or right (i- to Zoom Out · Move pointer for 3D parallax'
+                  : activeWidget === 'triviaRumble'
+                    ? 'Move pointer for 3D parallax · Click image for blue-flame flare · Resize below'
+                    : activeWidget === 'triviaChallenge'
+                      ? 'Move pointer for 3D parallax · Click monitor for chime & bounce · Resize below'
+                      : activeWidget === 'trivia'
+                        ? 'Switch Correct / Incorrect or entrance motion below to test the 2.5D card'
+                        : activeWidget === 'volume'
+                          ? 'Click main speaker (+10%), wave arcs (35/70/100%), or small speaker (-10%)'
+                          : activeWidget === 'music'
+                            ? 'Play Demo Song or load an audio track · Image speed & glow scale with loudness'
+                            : 'Move pointer for 3D parallax · Click badge for harmonic bounce'}
           </div>
 
           <div className="rounded-xl border border-white/10 bg-[#12161f]/95 px-4 py-2.5 text-right text-white shadow-md">
-            {activeWidget === 'zoomControls' ? (
+            {activeWidget === 'sgssIntro' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  Intro Video ·{' '}
+                  {introPhase === 'studio-wide'
+                    ? 'Living Studio'
+                    : introPhase === 'camera-push-in'
+                      ? 'Camera Push-In'
+                      : 'Monitor Lock (100%)'}
+                </div>
+                <div className="font-mono text-base font-semibold tracking-tight text-sky-400 tabular-nums">
+                  {introTime.toFixed(1)}s / {introDuration.toFixed(1)}s · {Math.round(introScale * 100)}%
+                </div>
+              </>
+            ) : activeWidget === 'triviaSounds' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  Trivia Response Sounds · {soundPlaybackMode.toUpperCase()}
+                </div>
+                <div
+                  className={`font-mono text-base font-semibold tracking-tight tabular-nums ${
+                    activeSoundKind === 'correct'
+                      ? 'text-emerald-400'
+                      : activeSoundKind === 'wrong'
+                        ? 'text-rose-400'
+                        : 'text-sky-400'
+                  }`}
+                >
+                  {activeSoundKind === 'correct'
+                    ? 'Playing Correct (3.0s)'
+                    : activeSoundKind === 'wrong'
+                      ? 'Playing Wrong (3.0s)'
+                      : `2 Sounds · 3.0s · Vol ${volume}%`}
+                </div>
+              </>
+            ) : activeWidget === 'arenaLoading' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  Arena Loading 3D · {formatTitleCase(arenaMotion)}
+                </div>
+                <div className="font-mono text-base font-semibold tracking-tight text-sky-400 tabular-nums">
+                  {arenaShowProgress
+                    ? `${arenaProgress}% · Size ${Math.round(arenaScale * 100)}%`
+                    : `Live · Size ${Math.round(arenaScale * 100)}%`}
+                </div>
+              </>
+            ) : activeWidget === 'zoomControls' ? (
               <>
                 <div className="text-[11px] font-medium text-slate-400">
                   Zoom Controls 3D · {formatTitleCase(zoomMotion)}
@@ -1281,7 +1559,535 @@ export default function App() {
             </button>
           </div>
 
-          {activeWidget === 'zoomControls' ? (
+          {activeWidget === 'sgssIntro' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (introPaused) {
+                        setIntroPlayToken((t) => t + 1);
+                      } else {
+                        setIntroPauseToken((t) => t + 1);
+                      }
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-sky-400 whitespace-nowrap"
+                  >
+                    {introPaused ? (
+                      <>
+                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                        Play
+                      </>
+                    ) : (
+                      <>
+                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                        Pause
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIntroRestartToken((t) => t + 1)}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Replay
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIntroMuted((m) => !m)}
+                    className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap ${
+                      !introMuted
+                        ? 'border-sky-400/50 bg-sky-500/20 text-sky-300'
+                        : 'border-white/10 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    }`}
+                  >
+                    {introMuted ? (
+                      <>
+                        <VolumeX className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        Muted
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                        Sound On
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIntroLoop((l) => !l)}
+                    className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap ${
+                      introLoop
+                        ? 'border-sky-400/50 bg-sky-500/20 text-sky-300'
+                        : 'border-white/10 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    }`}
+                  >
+                    {introLoop ? 'Loop: On' : 'Intro Once'}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="Device video format"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIntroFormat('desktop-compact');
+                        setIntroFitMode('cover');
+                      }}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        introFormat === 'desktop-compact'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+                      Desktop 16:9
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIntroFormat('phone-portrait');
+                        setIntroFitMode('contain');
+                      }}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        introFormat === 'phone-portrait'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                      Phone Fit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIntroFormat('phone-portrait-fill');
+                        setIntroFitMode('cover');
+                      }}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        introFormat === 'phone-portrait-fill'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                      Phone Cover
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIntroFormat('square');
+                        setIntroFitMode('cover');
+                      }}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        introFormat === 'square'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      1:1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIntroFormat('fullscreen');
+                        setIntroFitMode('cover');
+                      }}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        introFormat === 'fullscreen'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Full
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setIntroScale((s) => Math.max(0.5, Number((s - 0.1).toFixed(2))))
+                      }
+                      title="Make video smaller (sgss-intro-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Minus className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                    <span className="px-1.5 font-mono text-xs text-sky-400 tabular-nums">
+                      {Math.round(introScale * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setIntroScale((s) => Math.min(1.4, Number((s + 0.1).toFixed(2))))
+                      }
+                      title="Make video bigger (sgss-intro-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-5 border-t border-white/10 pt-2.5">
+                <div className="flex flex-[2] items-center gap-3 min-w-[220px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Timeline
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={introDuration || 6}
+                    step={0.05}
+                    value={introTime}
+                    aria-label="Intro video timeline scrubber"
+                    onChange={(e) => setIntroSeekSec(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((introTime / (introDuration || 6)) * 100).toFixed(1)}%, #334155 ${((introTime / (introDuration || 6)) * 100).toFixed(1)}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-20 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {introTime.toFixed(1)}s / {introDuration.toFixed(1)}s
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center gap-3 min-w-[160px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Speed
+                  </span>
+                  <input
+                    type="range"
+                    min={0.5}
+                    max={2.0}
+                    step={0.1}
+                    value={introSpeed}
+                    aria-label="Intro video playback speed"
+                    onChange={(e) => setIntroSpeed(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((introSpeed - 0.5) / 1.5) * 100}%, #334155 ${((introSpeed - 0.5) / 1.5) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {introSpeed.toFixed(1)}x
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'triviaSounds' ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSoundPlayKindReq('correct');
+                    setSoundPlayToken((t) => t + 1);
+                  }}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400 whitespace-nowrap"
+                >
+                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                  Play Correct (3s)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSoundPlayKindReq('wrong');
+                    setSoundPlayToken((t) => t + 1);
+                  }}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-rose-500 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-rose-400 whitespace-nowrap"
+                >
+                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                  Play Wrong (3s)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSoundStopToken((t) => t + 1)}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap"
+                >
+                  <Square className="h-3 w-3" aria-hidden="true" />
+                  Stop
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <div
+                  role="group"
+                  aria-label="Sound engine mode"
+                  className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                >
+                  {(
+                    [
+                      { id: 'auto', label: 'Auto (WAV)' },
+                      { id: 'synth', label: 'Web Synth' },
+                      { id: 'wav', label: 'WAV Only' },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setSoundPlaybackMode(m.id)}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        soundPlaybackMode === m.id
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2.5 min-w-[160px]">
+                  <Volume2 className="h-4 w-4 text-sky-400 shrink-0" aria-hidden="true" />
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={volume}
+                    aria-label="Sound volume percentage"
+                    onChange={(e) => setVolume(Number(e.target.value))}
+                    className="studio-slider w-28"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${volume}%, #334155 ${volume}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {volume}%
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'arenaLoading' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="Arena loading motion presets"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    {ARENA_LOADING_MOTIONS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setArenaMotion(m.id)}
+                        className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          arenaMotion === m.id
+                            ? 'bg-sky-500 text-slate-950 font-semibold'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setArenaScale((s) => Math.max(0.5, Number((s - 0.15).toFixed(2))))
+                      }
+                      title="Make smaller (arena-loading-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Minus className="h-3 w-3" aria-hidden="true" />
+                      Smaller
+                    </button>
+                    <span className="px-1.5 font-mono text-xs text-sky-400 tabular-nums">
+                      {Math.round(arenaScale * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setArenaScale((s) => Math.min(1.45, Number((s + 0.15).toFixed(2))))
+                      }
+                      title="Make bigger (arena-loading-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                      Bigger
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    role="group"
+                    aria-label="Render mode"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('3d')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === '3d'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      3D WebGL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('image')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === 'image'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      2.5D Image
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setArenaShowProgress((p) => !p)}
+                    className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      arenaShowProgress
+                        ? 'border-sky-400/60 bg-sky-500/20 text-sky-300'
+                        : 'border-white/10 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    }`}
+                  >
+                    {arenaShowProgress ? `Progress: ${arenaProgress}%` : 'Show Progress %'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      arenaWidgetRef.current?.pulse(1.3);
+                      arenaImageRef.current?.pulse();
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    Energy Surge
+                  </button>
+
+                  {viewMode === '3d' && (
+                    <button
+                      type="button"
+                      onClick={handleResetCamera}
+                      title="Reset 3D camera angle"
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reset View
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-5 border-t border-white/10 pt-2.5">
+                <label className="flex flex-[1.3] items-center gap-2.5 min-w-[210px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Text
+                  </span>
+                  <input
+                    type="text"
+                    value={arenaText}
+                    onChange={(e) => setArenaText(e.target.value)}
+                    placeholder="Connecting to the Arena"
+                    className="h-8 w-full rounded-lg border border-white/10 bg-slate-800/90 px-2.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                  />
+                </label>
+
+                {arenaShowProgress && (
+                  <div className="flex flex-1 items-center gap-2.5 min-w-[160px]">
+                    <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                      Load %
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={arenaProgress}
+                      aria-label="Simulated loading progress percentage"
+                      onChange={(e) => setArenaProgress(Number(e.target.value))}
+                      className="studio-slider flex-1"
+                      style={{
+                        background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${arenaProgress}%, #334155 ${arenaProgress}%, #334155 100%)`,
+                        height: '6px',
+                        borderRadius: '9999px',
+                      }}
+                    />
+                    <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                      {arenaProgress}%
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex flex-1 items-center gap-2.5 min-w-[160px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Speed
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.6}
+                    step={0.1}
+                    value={arenaSpeed}
+                    aria-label="Arena loading motion speed"
+                    onChange={(e) => setArenaSpeed(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((arenaSpeed - 0.3) / 2.3) * 100}%, #334155 ${((arenaSpeed - 0.3) / 2.3) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {arenaSpeed.toFixed(1)}x
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center gap-2.5 min-w-[160px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Intensity
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.0}
+                    step={0.1}
+                    value={arenaIntensity}
+                    aria-label="Arena loading motion intensity"
+                    onChange={(e) => setArenaIntensity(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((arenaIntensity - 0.3) / 1.7) * 100}%, #334155 ${((arenaIntensity - 0.3) / 1.7) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {arenaIntensity.toFixed(1)}x
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'zoomControls' ? (
             <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
@@ -2555,7 +3361,7 @@ export default function App() {
 
       <PackageDrawer
         open={packageOpen}
-        initialPackage={activeWidget}
+        initialPackage={packageDrawerTarget}
         onClose={() => setPackageOpen(false)}
         onDownloadZip={handleDownloadZip}
         isDownloading={isDownloading}
