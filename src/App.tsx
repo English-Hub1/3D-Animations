@@ -118,6 +118,15 @@ import {
   createHistoryWordImageWidget,
   type HistoryWordImageController,
 } from '../history-word-3d-widget/history-word-image-widget.js';
+import {
+  createAnsweredWord3DWidget,
+  type AnsweredWord3DController,
+  type AnsweredWordMotionMode,
+} from '../0-1-answered-word-3d-widget/0-1-answered-word-3d.js';
+import {
+  createAnsweredWordImageWidget,
+  type AnsweredWordImageController,
+} from '../0-1-answered-word-3d-widget/0-1-answered-word-image-widget.js';
 import { PackageDrawer } from './components/PackageDrawer';
 import { TriviaSoundsStudio } from './components/TriviaSoundsStudio';
 import { SgssIntroVideoStudio } from './components/SgssIntroVideoStudio';
@@ -134,6 +143,7 @@ import type {
   ArenaIntroVideoFormat,
 } from '../arena-intro-video/arena-intro-sizing.js';
 import {
+  ANSWERED_WORD_BADGE_IMAGE_URL,
   ARENA_LOADING_BADGE_IMAGE_URL,
   downloadWidgetFolderZip,
   HISTORY_WORD_BADGE_IMAGE_URL,
@@ -223,8 +233,16 @@ const HISTORY_MOTIONS: { id: HistoryWordMotionMode; label: string }[] = [
   { id: 'tilt', label: 'Tilt' },
 ];
 
+const ANSWERED_MOTIONS: { id: AnsweredWordMotionMode; label: string }[] = [
+  { id: 'nebula', label: 'Nebula' },
+  { id: 'pulse', label: 'Pulse' },
+  { id: 'wave', label: 'Wave' },
+  { id: 'orbit', label: 'Orbit' },
+  { id: 'tilt', label: 'Tilt' },
+];
+
 export default function App() {
-  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('historyWord');
+  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('answeredWord');
   const [viewMode, setViewMode] = useState<ViewMode>('3d');
 
   // Merged Arena Intro Video state
@@ -353,10 +371,18 @@ export default function App() {
   const [historyScale, setHistoryScale] = useState<number>(1.0);
   const [lastHistoryChar, setLastHistoryChar] = useState<string | null>(null);
 
+  // 0/1 Answered 3D state
+  const [answeredWordText, setAnsweredWordText] = useState<string>('0/1 Answered');
+  const [answeredMotion, setAnsweredMotion] = useState<AnsweredWordMotionMode>('nebula');
+  const [answeredSpeed, setAnsweredSpeed] = useState<number>(1.0);
+  const [answeredIntensity, setAnsweredIntensity] = useState<number>(1.0);
+  const [answeredScale, setAnsweredScale] = useState<number>(1.0);
+  const [lastAnsweredChar, setLastAnsweredChar] = useState<string | null>(null);
+
   // Shared UI state
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [packageOpen, setPackageOpen] = useState<boolean>(false);
-  const [packageDrawerTarget, setPackageDrawerTarget] = useState<WidgetPackageId>('historyWord');
+  const [packageDrawerTarget, setPackageDrawerTarget] = useState<WidgetPackageId>('answeredWord');
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -365,6 +391,8 @@ export default function App() {
   const imageMountRef = useRef<HTMLDivElement | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
+  const answeredWidgetRef = useRef<AnsweredWord3DController | null>(null);
+  const answeredImageRef = useRef<AnsweredWordImageController | null>(null);
   const historyWidgetRef = useRef<HistoryWord3DController | null>(null);
   const historyImageRef = useRef<HistoryWordImageController | null>(null);
   const questionWidgetRef = useRef<QuestionNumber3DController | null>(null);
@@ -394,6 +422,7 @@ export default function App() {
   zoomLevelRef.current = zoomLevel;
 
   const isDarkTheme =
+    activeWidget === 'answeredWord' ||
     activeWidget === 'historyWord' ||
     activeWidget === 'questionNumber' ||
     activeWidget === 'arenaIntro' ||
@@ -420,6 +449,29 @@ export default function App() {
     if (!mount) return;
 
     setContextLost(false);
+
+    if (activeWidget === 'answeredWord') {
+      const awController = createAnsweredWord3DWidget(mount, {
+        word: answeredWordText,
+        motionMode: answeredMotion,
+        speed: answeredSpeed,
+        intensity: answeredIntensity,
+        background: '#050812',
+        showStudioFloor: true,
+        enableOrbit: true,
+        enableSoundFeedback: true,
+        masterVolume: volumeRef.current,
+        onCharClick: (ch) => setLastAnsweredChar(ch),
+        onContextLost: (lost) => setContextLost(lost),
+      });
+      answeredWidgetRef.current = awController;
+
+      return () => {
+        awController.destroy();
+        answeredWidgetRef.current = null;
+        setLastAnsweredChar(null);
+      };
+    }
 
     if (activeWidget === 'historyWord') {
       const hController = createHistoryWord3DWidget(mount, {
@@ -689,6 +741,22 @@ export default function App() {
       return;
     const mount = imageMountRef.current;
     if (!mount) return;
+
+    if (activeWidget === 'answeredWord') {
+      const awImgCtrl = createAnsweredWordImageWidget(mount, {
+        imageSrc: ANSWERED_WORD_BADGE_IMAGE_URL,
+        motionMode: answeredMotion,
+        speed: answeredSpeed,
+        intensity: answeredIntensity,
+        masterVolume: volumeRef.current,
+        enableSoundFeedback: true,
+      });
+      answeredImageRef.current = awImgCtrl;
+      return () => {
+        awImgCtrl.destroy();
+        answeredImageRef.current = null;
+      };
+    }
 
     if (activeWidget === 'historyWord') {
       const hImgCtrl = createHistoryWordImageWidget(mount, {
@@ -1049,6 +1117,27 @@ export default function App() {
   }, [historyWordText]);
 
   useEffect(() => {
+    answeredWidgetRef.current?.setMotionMode(answeredMotion);
+    answeredImageRef.current?.setMotionMode(answeredMotion);
+  }, [answeredMotion]);
+
+  useEffect(() => {
+    answeredWidgetRef.current?.setSpeed(answeredSpeed);
+    answeredImageRef.current?.setSpeed(answeredSpeed);
+  }, [answeredSpeed]);
+
+  useEffect(() => {
+    answeredWidgetRef.current?.setIntensity(answeredIntensity);
+    answeredImageRef.current?.setIntensity(answeredIntensity);
+  }, [answeredIntensity]);
+
+  useEffect(() => {
+    answeredWidgetRef.current?.setWord(answeredWordText);
+  }, [answeredWordText]);
+
+  useEffect(() => {
+    answeredWidgetRef.current?.setMasterVolume(volume);
+    answeredImageRef.current?.setMasterVolume(volume);
     historyWidgetRef.current?.setMasterVolume(volume);
     historyImageRef.current?.setMasterVolume(volume);
     questionWidgetRef.current?.setMasterVolume(volume);
@@ -1170,6 +1259,7 @@ export default function App() {
   );
 
   const handleResetCamera = useCallback(() => {
+    answeredWidgetRef.current?.resetCamera();
     historyWidgetRef.current?.resetCamera();
     questionWidgetRef.current?.resetCamera();
     volumeWidgetRef.current?.resetCamera();
@@ -1199,9 +1289,11 @@ export default function App() {
   );
 
   const activeFolderZipLabel =
-    activeWidget === 'historyWord'
-      ? 'Download History 3D (.zip)'
-      : activeWidget === 'questionNumber'
+    activeWidget === 'answeredWord'
+      ? 'Download 0/1 Answered (.zip)'
+      : activeWidget === 'historyWord'
+        ? 'Download History 3D (.zip)'
+        : activeWidget === 'questionNumber'
         ? 'Download Question 3D (.zip)'
       : activeWidget === 'arenaIntro'
         ? 'Download Arena Intro (.zip)'
@@ -1228,9 +1320,11 @@ export default function App() {
                             : 'Download Volume Folder (.zip)';
 
   const fallbackImage =
-    activeWidget === 'historyWord'
-      ? HISTORY_WORD_BADGE_IMAGE_URL
-      : activeWidget === 'questionNumber'
+    activeWidget === 'answeredWord'
+      ? ANSWERED_WORD_BADGE_IMAGE_URL
+      : activeWidget === 'historyWord'
+        ? HISTORY_WORD_BADGE_IMAGE_URL
+        : activeWidget === 'questionNumber'
         ? QUESTION_NUMBER_BADGE_IMAGE_URL
       : activeWidget === 'arenaLoading'
         ? ARENA_LOADING_BADGE_IMAGE_URL
@@ -1249,10 +1343,14 @@ export default function App() {
                     : VOLUME_BADGE_IMAGE_URL;
 
   const hoverInstruction =
-    activeWidget === 'historyWord'
-      ? lastHistoryChar
-        ? `Charged "${lastHistoryChar}" cyan circuit surge · Click any letter or drag to orbit`
-        : 'Click any 3D letter for cyan circuit surge · Drag to orbit · Edit word & size below'
+    activeWidget === 'answeredWord'
+      ? lastAnsweredChar
+        ? `Charged "${lastAnsweredChar}" cyan circuit surge · Click any character or drag to orbit`
+        : 'Click any 3D character for cyan circuit surge · Drag to orbit · Edit text & size below'
+      : activeWidget === 'historyWord'
+        ? lastHistoryChar
+          ? `Charged "${lastHistoryChar}" cyan circuit surge · Click any letter or drag to orbit`
+          : 'Click any 3D letter for cyan circuit surge · Drag to orbit · Edit word & size below'
       : activeWidget === 'questionNumber'
         ? lastQuestionChar
           ? `Charged "${lastQuestionChar}" cyan circuit surge · Click any letter/digit or drag to orbit`
@@ -1330,6 +1428,7 @@ export default function App() {
         >
           {(
             [
+              { id: 'answeredWord', label: '0/1 Answered' },
               { id: 'historyWord', label: 'History 3D' },
               { id: 'questionNumber', label: 'Question 3D' },
               { id: 'arenaIntro', label: 'Arena Intro' },
@@ -1482,9 +1581,11 @@ export default function App() {
             <div
               className="flex h-full w-full items-center justify-center transition-transform duration-200"
               style={
-                activeWidget === 'historyWord'
-                  ? { transform: `scale(${historyScale.toFixed(2)})` }
-                  : activeWidget === 'questionNumber'
+                activeWidget === 'answeredWord'
+                  ? { transform: `scale(${answeredScale.toFixed(2)})` }
+                  : activeWidget === 'historyWord'
+                    ? { transform: `scale(${historyScale.toFixed(2)})` }
+                    : activeWidget === 'questionNumber'
                     ? { transform: `scale(${questionScale.toFixed(2)})` }
                     : activeWidget === 'arenaLoading'
                       ? { transform: `scale(${arenaScale.toFixed(2)})` }
@@ -1510,9 +1611,11 @@ export default function App() {
               ref={imageMountRef}
               className="h-full w-full max-w-3xl transition-transform duration-200"
               style={
-                activeWidget === 'historyWord'
-                  ? { transform: `scale(${historyScale.toFixed(2)})` }
-                  : activeWidget === 'questionNumber'
+                activeWidget === 'answeredWord'
+                  ? { transform: `scale(${answeredScale.toFixed(2)})` }
+                  : activeWidget === 'historyWord'
+                    ? { transform: `scale(${historyScale.toFixed(2)})` }
+                    : activeWidget === 'questionNumber'
                     ? { transform: `scale(${questionScale.toFixed(2)})` }
                     : activeWidget === 'arenaLoading'
                       ? { transform: `scale(${arenaScale.toFixed(2)})` }
@@ -1531,6 +1634,15 @@ export default function App() {
         {/* Mobile Mode Switch Strip */}
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 lg:hidden">
           <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[#12161f]/95 p-1 text-xs text-slate-200 border border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveWidget('answeredWord')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'answeredWord' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              0/1 Answered
+            </button>
             <button
               type="button"
               onClick={() => setActiveWidget('historyWord')}
@@ -1681,8 +1793,10 @@ export default function App() {
           >
             {viewMode === '3d'
               ? hoverInstruction
-              : activeWidget === 'historyWord'
+              : activeWidget === 'answeredWord'
                 ? 'Move pointer for 3D parallax · Click image for cyan circuit surge · Resize below'
+                : activeWidget === 'historyWord'
+                  ? 'Move pointer for 3D parallax · Click image for cyan circuit surge · Resize below'
                 : activeWidget === 'questionNumber'
                   ? 'Move pointer for 3D parallax · Click image for cyan circuit surge · Resize below'
                   : activeWidget === 'arenaLoading'
@@ -1703,7 +1817,18 @@ export default function App() {
           </div>
 
           <div className="rounded-xl border border-white/10 bg-[#12161f]/95 px-4 py-2.5 text-right text-white shadow-md">
-            {activeWidget === 'historyWord' ? (
+            {activeWidget === 'answeredWord' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  {answeredWordText || '0/1 Answered'} 3D · {formatTitleCase(answeredMotion)}
+                </div>
+                <div className="font-mono text-base font-semibold tracking-tight text-sky-400 tabular-nums">
+                  {lastAnsweredChar
+                    ? `Charged "${lastAnsweredChar}" · Size ${Math.round(answeredScale * 100)}%`
+                    : `Live · Size ${Math.round(answeredScale * 100)}%`}
+                </div>
+              </>
+            ) : activeWidget === 'historyWord' ? (
               <>
                 <div className="text-[11px] font-medium text-slate-400">
                   {historyWordText || 'History'} 3D · {formatTitleCase(historyMotion)}
@@ -1905,7 +2030,180 @@ export default function App() {
             </button>
           </div>
 
-          {activeWidget === 'historyWord' ? (
+          {activeWidget === 'answeredWord' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="0/1 Answered 3D motion presets"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    {ANSWERED_MOTIONS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setAnsweredMotion(m.id)}
+                        className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          answeredMotion === m.id
+                            ? 'bg-sky-500 text-slate-950 font-semibold'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAnsweredScale((s) => Math.max(0.5, Number((s - 0.15).toFixed(2))))
+                      }
+                      title="Make smaller (0-1-answered-word-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Minus className="h-3 w-3" aria-hidden="true" />
+                      Smaller
+                    </button>
+                    <span className="px-1.5 font-mono text-xs text-sky-400 tabular-nums">
+                      {Math.round(answeredScale * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAnsweredScale((s) => Math.min(1.45, Number((s + 0.15).toFixed(2))))
+                      }
+                      title="Make bigger (0-1-answered-word-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                      Bigger
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    role="group"
+                    aria-label="Render mode"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('3d')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === '3d'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      3D WebGL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('image')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === 'image'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      2.5D Image
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      answeredWidgetRef.current?.pulse();
+                      answeredImageRef.current?.pulse();
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    Cyan Surge
+                  </button>
+
+                  {viewMode === '3d' && (
+                    <button
+                      type="button"
+                      onClick={handleResetCamera}
+                      title="Reset 3D camera angle"
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reset View
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 border-t border-white/10 pt-2.5">
+                <label className="flex flex-[1.2] items-center gap-2 min-w-[170px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Text
+                  </span>
+                  <input
+                    type="text"
+                    value={answeredWordText}
+                    onChange={(e) => setAnsweredWordText(e.target.value)}
+                    placeholder="0/1 Answered"
+                    className="h-8 w-full rounded-lg border border-white/10 bg-slate-800/90 px-2.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                  />
+                </label>
+
+                <div className="flex flex-1 items-center gap-2.5 min-w-[160px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Speed
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.6}
+                    step={0.1}
+                    value={answeredSpeed}
+                    aria-label="0/1 Answered 3D motion speed"
+                    onChange={(e) => setAnsweredSpeed(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((answeredSpeed - 0.3) / 2.3) * 100}%, #334155 ${((answeredSpeed - 0.3) / 2.3) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {answeredSpeed.toFixed(1)}x
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center gap-2.5 min-w-[160px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Intensity
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.0}
+                    step={0.1}
+                    value={answeredIntensity}
+                    aria-label="0/1 Answered 3D motion intensity"
+                    onChange={(e) => setAnsweredIntensity(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((answeredIntensity - 0.3) / 1.7) * 100}%, #334155 ${((answeredIntensity - 0.3) / 1.7) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {answeredIntensity.toFixed(1)}x
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'historyWord' ? (
             <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">

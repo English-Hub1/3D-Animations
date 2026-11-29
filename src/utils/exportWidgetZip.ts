@@ -110,6 +110,17 @@ import qnSizingJsRaw from '../../question-number-3d-widget/question-number-sizin
 import qnSizingDtsRaw from '../../question-number-3d-widget/question-number-sizing.d.ts?raw';
 import qnExampleHtmlRaw from '../../question-number-3d-widget/example.html?raw';
 
+import awHowToUseTxtRaw from '../../0-1-answered-word-3d-widget/HOW_TO_USE_README.txt?raw';
+import awReadmeRaw from '../../0-1-answered-word-3d-widget/README.md?raw';
+import aw3dJsRaw from '../../0-1-answered-word-3d-widget/0-1-answered-word-3d.js?raw';
+import aw3dDtsRaw from '../../0-1-answered-word-3d-widget/0-1-answered-word-3d.d.ts?raw';
+import awReactWrapperRaw from '../../0-1-answered-word-3d-widget/AnsweredWord3DWidget.tsx?raw';
+import awImageWidgetRaw from '../../0-1-answered-word-3d-widget/0-1-answered-word-image-widget.js?raw';
+import awImageWidgetDtsRaw from '../../0-1-answered-word-3d-widget/0-1-answered-word-image-widget.d.ts?raw';
+import awSizingJsRaw from '../../0-1-answered-word-3d-widget/0-1-answered-word-sizing.js?raw';
+import awSizingDtsRaw from '../../0-1-answered-word-3d-widget/0-1-answered-word-sizing.d.ts?raw';
+import awExampleHtmlRaw from '../../0-1-answered-word-3d-widget/example.html?raw';
+
 import hwHowToUseTxtRaw from '../../history-word-3d-widget/HOW_TO_USE_README.txt?raw';
 import hwReadmeRaw from '../../history-word-3d-widget/README.md?raw';
 import hw3dJsRaw from '../../history-word-3d-widget/history-word-3d.js?raw';
@@ -167,6 +178,7 @@ import arenaIntroWebmUrl from '../../arena-intro-video/assets/trivia-rumble-aren
 import arenaIntroPosterUrl from '../../arena-intro-video/assets/trivia-rumble-arena-poster.jpg?url';
 
 export type WidgetPackageId =
+  | 'answeredWord'
   | 'historyWord'
   | 'questionNumber'
   | 'arenaIntro'
@@ -229,6 +241,9 @@ export const QUESTION_NUMBER_BADGE_IMAGE_URL =
   '/assets/aistudio/Gemini_Generated_Image_uojin6uojin6uoji_40622321.jfif';
 
 export const HISTORY_WORD_BADGE_IMAGE_URL =
+  '/assets/aistudio/Gemini_Generated_Image_uojin6uojin6uoji_40622321.jfif';
+
+export const ANSWERED_WORD_BADGE_IMAGE_URL =
   '/assets/aistudio/Gemini_Generated_Image_uojin6uojin6uoji_40622321.jfif';
 
 export const CORRECT_SOUND_WAV_URL = corWavUrl;
@@ -574,6 +589,94 @@ export const TRIVIA_SOUNDS_PACKAGE: WidgetPackageBundle = {
       path: `trivia-response-sounds/${f.path}`,
       name: f.path,
     })),
+  ],
+};
+
+export const ANSWERED_WORD_PACKAGE: WidgetPackageBundle = {
+  id: 'answeredWord',
+  folderName: '0-1-answered-word-3d-widget',
+  title: '0/1 Answered 3D Word Emblem',
+  zipFilename: '0-1-answered-word-3d-widget.zip',
+  files: [
+    {
+      path: '0-1-answered-word-3d-widget/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration & sizing guide for any app or game.',
+      content: awHowToUseTxtRaw,
+    },
+    {
+      path: '0-1-answered-word-3d-widget/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start integration guide for the 3D 0/1 Answered widget.',
+      content: awReadmeRaw,
+    },
+    {
+      path: '0-1-answered-word-3d-widget/0-1-answered-word-3d.js',
+      name: '0-1-answered-word-3d.js',
+      language: 'javascript',
+      description:
+        'Living Three.js 3D "0/1 Answered" typography with glowing cyan neon circuits, cosmic nebula & HUD rings.',
+      content: aw3dJsRaw,
+    },
+    {
+      path: '0-1-answered-word-3d-widget/0-1-answered-word-3d.d.ts',
+      name: '0-1-answered-word-3d.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createAnsweredWord3DWidget.',
+      content: aw3dDtsRaw,
+    },
+    {
+      path: '0-1-answered-word-3d-widget/AnsweredWord3DWidget.tsx',
+      name: 'AnsweredWord3DWidget.tsx',
+      language: 'tsx',
+      description: 'Drop-in React wrapper accepting word, motionMode, speed & intensity props.',
+      content: awReactWrapperRaw,
+    },
+    {
+      path: '0-1-answered-word-3d-widget/0-1-answered-word-image-widget.js',
+      name: '0-1-answered-word-image-widget.js',
+      language: 'javascript',
+      description:
+        'Zero-dependency 2.5D animated image widget using 0-1-answered-word-badge.jfif.',
+      content: awImageWidgetRaw,
+    },
+    {
+      path: '0-1-answered-word-3d-widget/0-1-answered-word-image-widget.d.ts',
+      name: '0-1-answered-word-image-widget.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createAnsweredWordImageWidget.',
+      content: awImageWidgetDtsRaw,
+    },
+    {
+      path: '0-1-answered-word-3d-widget/0-1-answered-word-sizing.js',
+      name: '0-1-answered-word-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing code file for making this 3D smaller or bigger.',
+      content: awSizingJsRaw,
+    },
+    {
+      path: '0-1-answered-word-3d-widget/0-1-answered-word-sizing.d.ts',
+      name: '0-1-answered-word-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript types for 0-1-answered-word-sizing.js.',
+      content: awSizingDtsRaw,
+    },
+    {
+      path: '0-1-answered-word-3d-widget/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Runnable standalone HTML demo with motion presets & sizing buttons.',
+      content: awExampleHtmlRaw,
+    },
+    {
+      path: '0-1-answered-word-3d-widget/assets/0-1-answered-word-badge.jfif',
+      name: 'assets/0-1-answered-word-badge.jfif',
+      language: 'image',
+      description: 'Reference 3D metallic badge image asset.',
+      assetUrl: ANSWERED_WORD_BADGE_IMAGE_URL,
+    },
   ],
 };
 
@@ -1527,6 +1630,7 @@ export const VOLUME_PACKAGE: WidgetPackageBundle = {
 };
 
 export const WIDGET_PACKAGES: Record<WidgetPackageId, WidgetPackageBundle> = {
+  answeredWord: ANSWERED_WORD_PACKAGE,
   historyWord: HISTORY_WORD_PACKAGE,
   questionNumber: QUESTION_NUMBER_PACKAGE,
   arenaIntro: ARENA_INTRO_PACKAGE,
