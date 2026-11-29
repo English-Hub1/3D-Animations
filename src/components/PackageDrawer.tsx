@@ -83,6 +83,7 @@ export function PackageDrawer({
             <div className="flex max-w-[54vw] items-center gap-1 overflow-x-auto rounded-lg bg-slate-800/90 p-1">
               {(
                 [
+                  { id: 'leaderboardLoading', label: 'leaderboard-loading' },
                   { id: 'answeredWord', label: '0-1-answered' },
                   { id: 'historyWord', label: 'history-word' },
                   { id: 'questionNumber', label: 'question-number' },

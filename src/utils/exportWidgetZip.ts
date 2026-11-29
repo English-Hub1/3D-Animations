@@ -110,6 +110,17 @@ import qnSizingJsRaw from '../../question-number-3d-widget/question-number-sizin
 import qnSizingDtsRaw from '../../question-number-3d-widget/question-number-sizing.d.ts?raw';
 import qnExampleHtmlRaw from '../../question-number-3d-widget/example.html?raw';
 
+import llHowToUseTxtRaw from '../../leaderboard-loading-3d-widget/HOW_TO_USE_README.txt?raw';
+import llReadmeRaw from '../../leaderboard-loading-3d-widget/README.md?raw';
+import ll3dJsRaw from '../../leaderboard-loading-3d-widget/leaderboard-loading-3d.js?raw';
+import ll3dDtsRaw from '../../leaderboard-loading-3d-widget/leaderboard-loading-3d.d.ts?raw';
+import llReactWrapperRaw from '../../leaderboard-loading-3d-widget/LeaderboardLoading3DWidget.tsx?raw';
+import llImageWidgetRaw from '../../leaderboard-loading-3d-widget/leaderboard-loading-image-widget.js?raw';
+import llImageWidgetDtsRaw from '../../leaderboard-loading-3d-widget/leaderboard-loading-image-widget.d.ts?raw';
+import llSizingJsRaw from '../../leaderboard-loading-3d-widget/leaderboard-loading-sizing.js?raw';
+import llSizingDtsRaw from '../../leaderboard-loading-3d-widget/leaderboard-loading-sizing.d.ts?raw';
+import llExampleHtmlRaw from '../../leaderboard-loading-3d-widget/example.html?raw';
+
 import awHowToUseTxtRaw from '../../0-1-answered-word-3d-widget/HOW_TO_USE_README.txt?raw';
 import awReadmeRaw from '../../0-1-answered-word-3d-widget/README.md?raw';
 import aw3dJsRaw from '../../0-1-answered-word-3d-widget/0-1-answered-word-3d.js?raw';
@@ -178,6 +189,7 @@ import arenaIntroWebmUrl from '../../arena-intro-video/assets/trivia-rumble-aren
 import arenaIntroPosterUrl from '../../arena-intro-video/assets/trivia-rumble-arena-poster.jpg?url';
 
 export type WidgetPackageId =
+  | 'leaderboardLoading'
   | 'answeredWord'
   | 'historyWord'
   | 'questionNumber'
@@ -245,6 +257,9 @@ export const HISTORY_WORD_BADGE_IMAGE_URL =
 
 export const ANSWERED_WORD_BADGE_IMAGE_URL =
   '/assets/aistudio/Gemini_Generated_Image_uojin6uojin6uoji_40622321.jfif';
+
+export const LEADERBOARD_LOADING_BADGE_IMAGE_URL =
+  '/assets/aistudio/Gemini_Generated_Image_vegmqevegmqevegm_b7b3690b.jfif';
 
 export const CORRECT_SOUND_WAV_URL = corWavUrl;
 export const WRONG_SOUND_WAV_URL = wrgWavUrl;
@@ -589,6 +604,95 @@ export const TRIVIA_SOUNDS_PACKAGE: WidgetPackageBundle = {
       path: `trivia-response-sounds/${f.path}`,
       name: f.path,
     })),
+  ],
+};
+
+export const LEADERBOARD_LOADING_PACKAGE: WidgetPackageBundle = {
+  id: 'leaderboardLoading',
+  folderName: 'leaderboard-loading-3d-widget',
+  title: 'Leaderboard Loading 3D Screen',
+  zipFilename: 'leaderboard-loading-3d-widget.zip',
+  files: [
+    {
+      path: 'leaderboard-loading-3d-widget/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration & sizing guide for any app or game.',
+      content: llHowToUseTxtRaw,
+    },
+    {
+      path: 'leaderboard-loading-3d-widget/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start integration guide for the 3D Leaderboard Loading widget.',
+      content: llReadmeRaw,
+    },
+    {
+      path: 'leaderboard-loading-3d-widget/leaderboard-loading-3d.js',
+      name: 'leaderboard-loading-3d.js',
+      language: 'javascript',
+      description:
+        'Living Three.js holographic 3D Leaderboard loading panel with live streaming rows, scan beam & glowing bezel.',
+      content: ll3dJsRaw,
+    },
+    {
+      path: 'leaderboard-loading-3d-widget/leaderboard-loading-3d.d.ts',
+      name: 'leaderboard-loading-3d.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createLeaderboardLoading3DWidget.',
+      content: ll3dDtsRaw,
+    },
+    {
+      path: 'leaderboard-loading-3d-widget/LeaderboardLoading3DWidget.tsx',
+      name: 'LeaderboardLoading3DWidget.tsx',
+      language: 'tsx',
+      description:
+        'Drop-in React wrapper accepting loadingText, progress, players, motionMode & speed props.',
+      content: llReactWrapperRaw,
+    },
+    {
+      path: 'leaderboard-loading-3d-widget/leaderboard-loading-image-widget.js',
+      name: 'leaderboard-loading-image-widget.js',
+      language: 'javascript',
+      description:
+        'Zero-dependency 2.5D animated loading widget using leaderboard-loading-badge.jfif.',
+      content: llImageWidgetRaw,
+    },
+    {
+      path: 'leaderboard-loading-3d-widget/leaderboard-loading-image-widget.d.ts',
+      name: 'leaderboard-loading-image-widget.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createLeaderboardLoadingImageWidget.',
+      content: llImageWidgetDtsRaw,
+    },
+    {
+      path: 'leaderboard-loading-3d-widget/leaderboard-loading-sizing.js',
+      name: 'leaderboard-loading-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing code file for making this 3D smaller or bigger.',
+      content: llSizingJsRaw,
+    },
+    {
+      path: 'leaderboard-loading-3d-widget/leaderboard-loading-sizing.d.ts',
+      name: 'leaderboard-loading-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript types for leaderboard-loading-sizing.js.',
+      content: llSizingDtsRaw,
+    },
+    {
+      path: 'leaderboard-loading-3d-widget/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Runnable standalone HTML demo with motion presets, progress & sizing buttons.',
+      content: llExampleHtmlRaw,
+    },
+    {
+      path: 'leaderboard-loading-3d-widget/assets/leaderboard-loading-badge.jfif',
+      name: 'assets/leaderboard-loading-badge.jfif',
+      language: 'image',
+      description: 'Original 3D Leaderboard holographic badge image asset.',
+      assetUrl: LEADERBOARD_LOADING_BADGE_IMAGE_URL,
+    },
   ],
 };
 
@@ -1630,6 +1734,7 @@ export const VOLUME_PACKAGE: WidgetPackageBundle = {
 };
 
 export const WIDGET_PACKAGES: Record<WidgetPackageId, WidgetPackageBundle> = {
+  leaderboardLoading: LEADERBOARD_LOADING_PACKAGE,
   answeredWord: ANSWERED_WORD_PACKAGE,
   historyWord: HISTORY_WORD_PACKAGE,
   questionNumber: QUESTION_NUMBER_PACKAGE,

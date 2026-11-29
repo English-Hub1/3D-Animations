@@ -127,6 +127,15 @@ import {
   createAnsweredWordImageWidget,
   type AnsweredWordImageController,
 } from '../0-1-answered-word-3d-widget/0-1-answered-word-image-widget.js';
+import {
+  createLeaderboardLoading3DWidget,
+  type LeaderboardLoading3DController,
+  type LeaderboardLoadingMotionMode,
+} from '../leaderboard-loading-3d-widget/leaderboard-loading-3d.js';
+import {
+  createLeaderboardLoadingImageWidget,
+  type LeaderboardLoadingImageController,
+} from '../leaderboard-loading-3d-widget/leaderboard-loading-image-widget.js';
 import { PackageDrawer } from './components/PackageDrawer';
 import { TriviaSoundsStudio } from './components/TriviaSoundsStudio';
 import { SgssIntroVideoStudio } from './components/SgssIntroVideoStudio';
@@ -147,6 +156,7 @@ import {
   ARENA_LOADING_BADGE_IMAGE_URL,
   downloadWidgetFolderZip,
   HISTORY_WORD_BADGE_IMAGE_URL,
+  LEADERBOARD_LOADING_BADGE_IMAGE_URL,
   MUSIC_BADGE_IMAGE_URL,
   QUESTION_NUMBER_BADGE_IMAGE_URL,
   SGSS_BADGE_IMAGE_URL,
@@ -241,8 +251,16 @@ const ANSWERED_MOTIONS: { id: AnsweredWordMotionMode; label: string }[] = [
   { id: 'tilt', label: 'Tilt' },
 ];
 
+const LEADERBOARD_MOTIONS: { id: LeaderboardLoadingMotionMode; label: string }[] = [
+  { id: 'stream', label: 'Stream' },
+  { id: 'scan', label: 'Scan' },
+  { id: 'pulse', label: 'Pulse' },
+  { id: 'orbit', label: 'Orbit' },
+  { id: 'tilt', label: 'Tilt' },
+];
+
 export default function App() {
-  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('answeredWord');
+  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('leaderboardLoading');
   const [viewMode, setViewMode] = useState<ViewMode>('3d');
 
   // Merged Arena Intro Video state
@@ -379,10 +397,22 @@ export default function App() {
   const [answeredScale, setAnsweredScale] = useState<number>(1.0);
   const [lastAnsweredChar, setLastAnsweredChar] = useState<string | null>(null);
 
+  // Leaderboard Loading 3D state
+  const [leaderboardLiveLabel, setLeaderboardLiveLabel] = useState<string>('1 live');
+  const [leaderboardScrollRatio, setLeaderboardScrollRatio] = useState<number>(0.42);
+  const [leaderboardShowProgress, setLeaderboardShowProgress] = useState<boolean>(false);
+  const [leaderboardProgress, setLeaderboardProgress] = useState<number>(64);
+  const [leaderboardMotion, setLeaderboardMotion] =
+    useState<LeaderboardLoadingMotionMode>('stream');
+  const [leaderboardSpeed, setLeaderboardSpeed] = useState<number>(1.0);
+  const [leaderboardIntensity, setLeaderboardIntensity] = useState<number>(1.0);
+  const [leaderboardScale, setLeaderboardScale] = useState<number>(1.0);
+
   // Shared UI state
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [packageOpen, setPackageOpen] = useState<boolean>(false);
-  const [packageDrawerTarget, setPackageDrawerTarget] = useState<WidgetPackageId>('answeredWord');
+  const [packageDrawerTarget, setPackageDrawerTarget] =
+    useState<WidgetPackageId>('leaderboardLoading');
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -391,6 +421,8 @@ export default function App() {
   const imageMountRef = useRef<HTMLDivElement | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
+  const leaderboardWidgetRef = useRef<LeaderboardLoading3DController | null>(null);
+  const leaderboardImageRef = useRef<LeaderboardLoadingImageController | null>(null);
   const answeredWidgetRef = useRef<AnsweredWord3DController | null>(null);
   const answeredImageRef = useRef<AnsweredWordImageController | null>(null);
   const historyWidgetRef = useRef<HistoryWord3DController | null>(null);
@@ -422,6 +454,7 @@ export default function App() {
   zoomLevelRef.current = zoomLevel;
 
   const isDarkTheme =
+    activeWidget === 'leaderboardLoading' ||
     activeWidget === 'answeredWord' ||
     activeWidget === 'historyWord' ||
     activeWidget === 'questionNumber' ||
@@ -449,6 +482,29 @@ export default function App() {
     if (!mount) return;
 
     setContextLost(false);
+
+    if (activeWidget === 'leaderboardLoading') {
+      const llController = createLeaderboardLoading3DWidget(mount, {
+        liveLabel: leaderboardLiveLabel,
+        progress: leaderboardShowProgress ? leaderboardProgress : null,
+        motionMode: leaderboardMotion,
+        speed: leaderboardSpeed,
+        intensity: leaderboardIntensity,
+        background: '#050812',
+        showStudioFloor: true,
+        enableOrbit: true,
+        enableSoundFeedback: true,
+        masterVolume: volumeRef.current,
+        onScrollChange: ({ ratio }) => setLeaderboardScrollRatio(ratio),
+        onContextLost: (lost) => setContextLost(lost),
+      });
+      leaderboardWidgetRef.current = llController;
+
+      return () => {
+        llController.destroy();
+        leaderboardWidgetRef.current = null;
+      };
+    }
 
     if (activeWidget === 'answeredWord') {
       const awController = createAnsweredWord3DWidget(mount, {
@@ -741,6 +797,24 @@ export default function App() {
       return;
     const mount = imageMountRef.current;
     if (!mount) return;
+
+    if (activeWidget === 'leaderboardLoading') {
+      const llImgCtrl = createLeaderboardLoadingImageWidget(mount, {
+        imageSrc: LEADERBOARD_LOADING_BADGE_IMAGE_URL,
+        loadingText: '',
+        progress: leaderboardShowProgress ? leaderboardProgress : null,
+        motionMode: leaderboardMotion,
+        speed: leaderboardSpeed,
+        intensity: leaderboardIntensity,
+        masterVolume: volumeRef.current,
+        enableSoundFeedback: true,
+      });
+      leaderboardImageRef.current = llImgCtrl;
+      return () => {
+        llImgCtrl.destroy();
+        leaderboardImageRef.current = null;
+      };
+    }
 
     if (activeWidget === 'answeredWord') {
       const awImgCtrl = createAnsweredWordImageWidget(mount, {
@@ -1136,6 +1210,33 @@ export default function App() {
   }, [answeredWordText]);
 
   useEffect(() => {
+    leaderboardWidgetRef.current?.setMotionMode(leaderboardMotion);
+    leaderboardImageRef.current?.setMotionMode(leaderboardMotion);
+  }, [leaderboardMotion]);
+
+  useEffect(() => {
+    leaderboardWidgetRef.current?.setSpeed(leaderboardSpeed);
+    leaderboardImageRef.current?.setSpeed(leaderboardSpeed);
+  }, [leaderboardSpeed]);
+
+  useEffect(() => {
+    leaderboardWidgetRef.current?.setIntensity(leaderboardIntensity);
+    leaderboardImageRef.current?.setIntensity(leaderboardIntensity);
+  }, [leaderboardIntensity]);
+
+  useEffect(() => {
+    leaderboardWidgetRef.current?.setLiveLabel(leaderboardLiveLabel);
+  }, [leaderboardLiveLabel]);
+
+  useEffect(() => {
+    const nextProg = leaderboardShowProgress ? leaderboardProgress : null;
+    leaderboardWidgetRef.current?.setProgress(nextProg);
+    leaderboardImageRef.current?.setProgress(nextProg);
+  }, [leaderboardShowProgress, leaderboardProgress]);
+
+  useEffect(() => {
+    leaderboardWidgetRef.current?.setMasterVolume(volume);
+    leaderboardImageRef.current?.setMasterVolume(volume);
     answeredWidgetRef.current?.setMasterVolume(volume);
     answeredImageRef.current?.setMasterVolume(volume);
     historyWidgetRef.current?.setMasterVolume(volume);
@@ -1259,6 +1360,7 @@ export default function App() {
   );
 
   const handleResetCamera = useCallback(() => {
+    leaderboardWidgetRef.current?.resetCamera();
     answeredWidgetRef.current?.resetCamera();
     historyWidgetRef.current?.resetCamera();
     questionWidgetRef.current?.resetCamera();
@@ -1289,7 +1391,9 @@ export default function App() {
   );
 
   const activeFolderZipLabel =
-    activeWidget === 'answeredWord'
+    activeWidget === 'leaderboardLoading'
+      ? 'Download Leaderboard 3D (.zip)'
+      : activeWidget === 'answeredWord'
       ? 'Download 0/1 Answered (.zip)'
       : activeWidget === 'historyWord'
         ? 'Download History 3D (.zip)'
@@ -1320,7 +1424,9 @@ export default function App() {
                             : 'Download Volume Folder (.zip)';
 
   const fallbackImage =
-    activeWidget === 'answeredWord'
+    activeWidget === 'leaderboardLoading'
+      ? LEADERBOARD_LOADING_BADGE_IMAGE_URL
+      : activeWidget === 'answeredWord'
       ? ANSWERED_WORD_BADGE_IMAGE_URL
       : activeWidget === 'historyWord'
         ? HISTORY_WORD_BADGE_IMAGE_URL
@@ -1343,7 +1449,9 @@ export default function App() {
                     : VOLUME_BADGE_IMAGE_URL;
 
   const hoverInstruction =
-    activeWidget === 'answeredWord'
+    activeWidget === 'leaderboardLoading'
+      ? 'Scroll manually with mouse wheel or drag the 3D violet scrollbar · Drag frame to orbit · Click for sync pulse'
+      : activeWidget === 'answeredWord'
       ? lastAnsweredChar
         ? `Charged "${lastAnsweredChar}" cyan circuit surge · Click any character or drag to orbit`
         : 'Click any 3D character for cyan circuit surge · Drag to orbit · Edit text & size below'
@@ -1428,6 +1536,7 @@ export default function App() {
         >
           {(
             [
+              { id: 'leaderboardLoading', label: 'Leaderboard 3D' },
               { id: 'answeredWord', label: '0/1 Answered' },
               { id: 'historyWord', label: 'History 3D' },
               { id: 'questionNumber', label: 'Question 3D' },
@@ -1581,7 +1690,9 @@ export default function App() {
             <div
               className="flex h-full w-full items-center justify-center transition-transform duration-200"
               style={
-                activeWidget === 'answeredWord'
+                activeWidget === 'leaderboardLoading'
+                  ? { transform: `scale(${leaderboardScale.toFixed(2)})` }
+                  : activeWidget === 'answeredWord'
                   ? { transform: `scale(${answeredScale.toFixed(2)})` }
                   : activeWidget === 'historyWord'
                     ? { transform: `scale(${historyScale.toFixed(2)})` }
@@ -1611,7 +1722,9 @@ export default function App() {
               ref={imageMountRef}
               className="h-full w-full max-w-3xl transition-transform duration-200"
               style={
-                activeWidget === 'answeredWord'
+                activeWidget === 'leaderboardLoading'
+                  ? { transform: `scale(${leaderboardScale.toFixed(2)})` }
+                  : activeWidget === 'answeredWord'
                   ? { transform: `scale(${answeredScale.toFixed(2)})` }
                   : activeWidget === 'historyWord'
                     ? { transform: `scale(${historyScale.toFixed(2)})` }
@@ -1634,6 +1747,15 @@ export default function App() {
         {/* Mobile Mode Switch Strip */}
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 lg:hidden">
           <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[#12161f]/95 p-1 text-xs text-slate-200 border border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveWidget('leaderboardLoading')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'leaderboardLoading' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Leaderboard
+            </button>
             <button
               type="button"
               onClick={() => setActiveWidget('answeredWord')}
@@ -1793,7 +1915,9 @@ export default function App() {
           >
             {viewMode === '3d'
               ? hoverInstruction
-              : activeWidget === 'answeredWord'
+              : activeWidget === 'leaderboardLoading'
+                ? 'Move pointer for 3D parallax · Click holographic frame for sync pulse · Resize below'
+                : activeWidget === 'answeredWord'
                 ? 'Move pointer for 3D parallax · Click image for cyan circuit surge · Resize below'
                 : activeWidget === 'historyWord'
                   ? 'Move pointer for 3D parallax · Click image for cyan circuit surge · Resize below'
@@ -1817,7 +1941,18 @@ export default function App() {
           </div>
 
           <div className="rounded-xl border border-white/10 bg-[#12161f]/95 px-4 py-2.5 text-right text-white shadow-md">
-            {activeWidget === 'answeredWord' ? (
+            {activeWidget === 'leaderboardLoading' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  Leaderboard 3D · {formatTitleCase(leaderboardMotion)}
+                </div>
+                <div className="font-mono text-base font-semibold tracking-tight text-sky-400 tabular-nums">
+                  {leaderboardShowProgress
+                    ? `${leaderboardProgress}% · Scroll ${Math.round(leaderboardScrollRatio * 100)}%`
+                    : `Scroll ${Math.round(leaderboardScrollRatio * 100)}% · Size ${Math.round(leaderboardScale * 100)}%`}
+                </div>
+              </>
+            ) : activeWidget === 'answeredWord' ? (
               <>
                 <div className="text-[11px] font-medium text-slate-400">
                   {answeredWordText || '0/1 Answered'} 3D · {formatTitleCase(answeredMotion)}
@@ -2030,7 +2165,246 @@ export default function App() {
             </button>
           </div>
 
-          {activeWidget === 'answeredWord' ? (
+          {activeWidget === 'leaderboardLoading' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="Leaderboard Loading 3D motion presets"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    {LEADERBOARD_MOTIONS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setLeaderboardMotion(m.id)}
+                        className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          leaderboardMotion === m.id
+                            ? 'bg-sky-500 text-slate-950 font-semibold'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLeaderboardScale((s) => Math.max(0.5, Number((s - 0.15).toFixed(2))))
+                      }
+                      title="Make smaller (leaderboard-loading-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Minus className="h-3 w-3" aria-hidden="true" />
+                      Smaller
+                    </button>
+                    <span className="px-1.5 font-mono text-xs text-sky-400 tabular-nums">
+                      {Math.round(leaderboardScale * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLeaderboardScale((s) => Math.min(1.45, Number((s + 0.15).toFixed(2))))
+                      }
+                      title="Make bigger (leaderboard-loading-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                      Bigger
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    role="group"
+                    aria-label="Render mode"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('3d')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === '3d'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      3D WebGL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('image')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === 'image'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      2.5D Image
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      leaderboardWidgetRef.current?.pulse();
+                      leaderboardImageRef.current?.pulse();
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    Sync Pulse
+                  </button>
+
+                  {viewMode === '3d' && (
+                    <button
+                      type="button"
+                      onClick={handleResetCamera}
+                      title="Reset 3D camera angle"
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reset View
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 border-t border-white/10 pt-2.5">
+                <label className="flex items-center gap-2 min-w-[130px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Live
+                  </span>
+                  <input
+                    type="text"
+                    value={leaderboardLiveLabel}
+                    onChange={(e) => setLeaderboardLiveLabel(e.target.value)}
+                    placeholder="1 live"
+                    className="h-8 w-24 rounded-lg border border-white/10 bg-slate-800/90 px-2.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                  />
+                </label>
+
+                {viewMode === '3d' && (
+                  <div className="flex flex-1 items-center gap-2.5 min-w-[165px]">
+                    <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                      Scroll
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={Math.round(leaderboardScrollRatio * 100)}
+                      aria-label="Manual leaderboard scroll position"
+                      onChange={(e) => {
+                        const r = Number(e.target.value) / 100;
+                        setLeaderboardScrollRatio(r);
+                        leaderboardWidgetRef.current?.setScrollRatio(r);
+                      }}
+                      className="studio-slider flex-1"
+                      style={{
+                        background: `linear-gradient(to right, #a855f7 0%, #a855f7 ${Math.round(leaderboardScrollRatio * 100)}%, #334155 ${Math.round(leaderboardScrollRatio * 100)}%, #334155 100%)`,
+                        height: '6px',
+                        borderRadius: '9999px',
+                      }}
+                    />
+                    <span className="w-9 text-right font-mono text-xs text-violet-300 tabular-nums">
+                      {Math.round(leaderboardScrollRatio * 100)}%
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setLeaderboardShowProgress((p) => !p)}
+                    className={`h-8 cursor-pointer rounded-lg border px-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                      leaderboardShowProgress
+                        ? 'border-sky-400/60 bg-sky-500/20 text-sky-300'
+                        : 'border-white/10 bg-slate-800/90 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {leaderboardShowProgress ? 'Progress % On' : 'Show Progress %'}
+                  </button>
+                  {leaderboardShowProgress && (
+                    <div className="flex items-center gap-2 min-w-[125px]">
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={1}
+                        value={leaderboardProgress}
+                        aria-label="Leaderboard loading progress percentage"
+                        onChange={(e) => setLeaderboardProgress(Number(e.target.value))}
+                        className="studio-slider flex-1"
+                        style={{
+                          background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${leaderboardProgress}%, #334155 ${leaderboardProgress}%, #334155 100%)`,
+                          height: '6px',
+                          borderRadius: '9999px',
+                        }}
+                      />
+                      <span className="w-8 text-right font-mono text-xs text-sky-400 tabular-nums">
+                        {leaderboardProgress}%
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-1 items-center gap-2.5 min-w-[150px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Speed
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.6}
+                    step={0.1}
+                    value={leaderboardSpeed}
+                    aria-label="Leaderboard loading 3D motion speed"
+                    onChange={(e) => setLeaderboardSpeed(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((leaderboardSpeed - 0.3) / 2.3) * 100}%, #334155 ${((leaderboardSpeed - 0.3) / 2.3) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {leaderboardSpeed.toFixed(1)}x
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center gap-2.5 min-w-[150px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Intensity
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.0}
+                    step={0.1}
+                    value={leaderboardIntensity}
+                    aria-label="Leaderboard loading 3D motion intensity"
+                    onChange={(e) => setLeaderboardIntensity(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((leaderboardIntensity - 0.3) / 1.7) * 100}%, #334155 ${((leaderboardIntensity - 0.3) / 1.7) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {leaderboardIntensity.toFixed(1)}x
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'answeredWord' ? (
             <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">

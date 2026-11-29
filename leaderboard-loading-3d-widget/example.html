@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leaderboard Loading 3D — Standalone Live Demo</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #050812;
+        color: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        gap: 16px;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+      #leaderboard-slot {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(56, 189, 248, 0.25);
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: #0f1524;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      button,
+      input {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: #1e293b;
+        color: #f8fafc;
+        font-size: 13px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: #334155;
+      }
+      #status {
+        font-size: 13px;
+        color: #7dd3fc;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="leaderboard-slot"></div>
+    <div id="status">Scroll with mouse wheel or drag the 3D violet scrollbar · Click hologram for sync pulse · Drag frame to orbit</div>
+    <div class="bar">
+      <button id="m-stream">Stream</button>
+      <button id="m-scan">Scan</button>
+      <button id="m-pulse">Pulse</button>
+      <button id="m-orbit">Orbit</button>
+      <button id="m-tilt">Tilt</button>
+      <button id="btn-scroll-up">Scroll Up</button>
+      <button id="btn-scroll-down">Scroll Down</button>
+      <button id="btn-sync">Sync Pulse</button>
+      <input id="live-input" type="text" value="1 live" style="width: 90px" aria-label="Live Badge Label" />
+      <button id="btn-smaller">Make Smaller (-)</button>
+      <button id="btn-bigger">Make Bigger (+)</button>
+    </div>
+
+    <script type="module">
+      import { createLeaderboardLoading3DWidget } from './leaderboard-loading-3d.js';
+      import { createLeaderboardLoading3DSizer } from './leaderboard-loading-sizing.js';
+
+      const slot = document.getElementById('leaderboard-slot');
+      const status = document.getElementById('status');
+
+      const sizer = createLeaderboardLoading3DSizer(slot, 'lg');
+      const loader = createLeaderboardLoading3DWidget(slot, {
+        playersLabel: '2,006 players',
+        liveLabel: '1 live',
+        motionMode: 'stream',
+        onClick: () => {
+          status.textContent = 'Holographic leaderboard sync pulse triggered!';
+        },
+      });
+
+      document.getElementById('m-stream').onclick = () => loader.setMotionMode('stream');
+      document.getElementById('m-scan').onclick = () => loader.setMotionMode('scan');
+      document.getElementById('m-pulse').onclick = () => loader.setMotionMode('pulse');
+      document.getElementById('m-orbit').onclick = () => loader.setMotionMode('orbit');
+      document.getElementById('m-tilt').onclick = () => loader.setMotionMode('tilt');
+      document.getElementById('btn-scroll-up').onclick = () => loader.scrollBy(-120);
+      document.getElementById('btn-scroll-down').onclick = () => loader.scrollBy(120);
+      document.getElementById('btn-sync').onclick = () => loader.pulse();
+      document.getElementById('live-input').oninput = (e) => loader.setLiveLabel(e.target.value);
+      document.getElementById('btn-smaller').onclick = () => {
+        const s = sizer.makeSmaller(0.2);
+        status.textContent = `Resized smaller: ${s.width} x ${s.height}px`;
+      };
+      document.getElementById('btn-bigger').onclick = () => {
+        const s = sizer.makeBigger(0.2);
+        status.textContent = `Resized bigger: ${s.width} x ${s.height}px`;
+      };
+    </script>
+  </body>
+</html>
