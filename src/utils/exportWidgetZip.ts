@@ -188,7 +188,38 @@ import arenaIntroMp4Url from '../../arena-intro-video/assets/trivia-rumble-arena
 import arenaIntroWebmUrl from '../../arena-intro-video/assets/trivia-rumble-arena-intro.webm?url';
 import arenaIntroPosterUrl from '../../arena-intro-video/assets/trivia-rumble-arena-poster.jpg?url';
 
+import arenaSyncHowToUseTxtRaw from '../../arena-sync-overlay/HOW_TO_USE_README.txt?raw';
+import arenaSyncReadmeRaw from '../../arena-sync-overlay/README.md?raw';
+import arenaSyncJsRaw from '../../arena-sync-overlay/arena-sync-overlay.js?raw';
+import arenaSyncDtsRaw from '../../arena-sync-overlay/arena-sync-overlay.d.ts?raw';
+import arenaSyncTsxRaw from '../../arena-sync-overlay/ArenaSyncOverlay.tsx?raw';
+import arenaSyncExampleHtmlRaw from '../../arena-sync-overlay/example.html?raw';
+
+import pingHowToUseTxtRaw from '../../ping-meter-widget/HOW_TO_USE_README.txt?raw';
+import pingReadmeRaw from '../../ping-meter-widget/README.md?raw';
+import pingJsRaw from '../../ping-meter-widget/ping-meter.js?raw';
+import pingDtsRaw from '../../ping-meter-widget/ping-meter.d.ts?raw';
+import pingTsxRaw from '../../ping-meter-widget/PingMeterWidget.tsx?raw';
+import pingSizingJsRaw from '../../ping-meter-widget/ping-meter-sizing.js?raw';
+import pingSizingDtsRaw from '../../ping-meter-widget/ping-meter-sizing.d.ts?raw';
+import pingExampleHtmlRaw from '../../ping-meter-widget/example.html?raw';
+
+import lostConnHowToUseTxtRaw from '../../lost-connection-overlay/HOW_TO_USE_README.txt?raw';
+import lostConnReadmeRaw from '../../lost-connection-overlay/README.md?raw';
+import lostConnJsRaw from '../../lost-connection-overlay/lost-connection-overlay.js?raw';
+import lostConnDtsRaw from '../../lost-connection-overlay/lost-connection-overlay.d.ts?raw';
+import lostConnTsxRaw from '../../lost-connection-overlay/LostConnectionOverlay.tsx?raw';
+import lostConnSizingJsRaw from '../../lost-connection-overlay/lost-connection-sizing.js?raw';
+import lostConnSizingDtsRaw from '../../lost-connection-overlay/lost-connection-sizing.d.ts?raw';
+import lostConnExampleHtmlRaw from '../../lost-connection-overlay/example.html?raw';
+import lostConnMp4Url from '../../lost-connection-overlay/assets/trivia-rumble-arena-intro.mp4?url';
+import lostConnWebmUrl from '../../lost-connection-overlay/assets/trivia-rumble-arena-intro.webm?url';
+import lostConnPosterUrl from '../../lost-connection-overlay/assets/trivia-rumble-arena-poster.jpg?url';
+
 export type WidgetPackageId =
+  | 'lostConnection'
+  | 'pingMeter'
+  | 'arenaSyncOverlay'
   | 'leaderboardLoading'
   | 'answeredWord'
   | 'historyWord'
@@ -271,6 +302,233 @@ export const SGSS_INTRO_POSTER_URL = sgssIntroPosterUrl;
 export const ARENA_INTRO_MP4_URL = arenaIntroMp4Url;
 export const ARENA_INTRO_WEBM_URL = arenaIntroWebmUrl;
 export const ARENA_INTRO_POSTER_URL = arenaIntroPosterUrl;
+
+export const LOST_CONNECTION_MP4_URL = lostConnMp4Url;
+export const LOST_CONNECTION_WEBM_URL = lostConnWebmUrl;
+export const LOST_CONNECTION_POSTER_URL = lostConnPosterUrl;
+
+export const LOST_CONNECTION_PACKAGE: WidgetPackageBundle = {
+  id: 'lostConnection',
+  folderName: 'lost-connection-overlay',
+  title: 'Lost Connection Overlay & Monitor',
+  zipFilename: 'lost-connection-overlay.zip',
+  files: [
+    {
+      path: 'lost-connection-overlay/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration guide for any app or game, including ping/connection probe setup and lost-connection-sizing.js documentation.',
+      content: lostConnHowToUseTxtRaw,
+    },
+    {
+      path: 'lost-connection-overlay/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start Markdown overview for the lost-connection-overlay folder.',
+      content: lostConnReadmeRaw,
+    },
+    {
+      path: 'lost-connection-overlay/lost-connection-overlay.js',
+      name: 'lost-connection-overlay.js',
+      language: 'javascript',
+      description: 'Zero-dependency ES module for instant (zero-transition), silent Fullscreen Lost Connection & Poor Internet detection with transparent background support and offline blob video caching.',
+      content: lostConnJsRaw,
+    },
+    {
+      path: 'lost-connection-overlay/lost-connection-overlay.d.ts',
+      name: 'lost-connection-overlay.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for lost-connection-overlay.js.',
+      content: lostConnDtsRaw,
+    },
+    {
+      path: 'lost-connection-overlay/lost-connection-sizing.js',
+      name: 'lost-connection-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing module for scaling the Fullscreen Lost Connection overlay content smaller or bigger, or setting custom dimensions.',
+      content: lostConnSizingJsRaw,
+    },
+    {
+      path: 'lost-connection-overlay/lost-connection-sizing.d.ts',
+      name: 'lost-connection-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for lost-connection-sizing.js.',
+      content: lostConnSizingDtsRaw,
+    },
+    {
+      path: 'lost-connection-overlay/LostConnectionOverlay.tsx',
+      name: 'LostConnectionOverlay.tsx',
+      language: 'tsx',
+      description: 'Drop-in React component for instant, silent, transparent-capable Fullscreen Lost Connection and Weak Internet display.',
+      content: lostConnTsxRaw,
+    },
+    {
+      path: 'lost-connection-overlay/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Standalone runnable HTML demo with Transparent toggle, offline/poor simulation, and Smaller/Bigger sizing controls.',
+      content: lostConnExampleHtmlRaw,
+    },
+    {
+      path: 'lost-connection-overlay/assets/trivia-rumble-arena-intro.mp4',
+      name: 'assets/trivia-rumble-arena-intro.mp4',
+      language: 'video',
+      description: 'Pre-cached MP4 video loop for offline Lost Connection display.',
+      assetUrl: LOST_CONNECTION_MP4_URL,
+    },
+    {
+      path: 'lost-connection-overlay/assets/trivia-rumble-arena-intro.webm',
+      name: 'assets/trivia-rumble-arena-intro.webm',
+      language: 'video',
+      description: 'Pre-cached WebM video loop alternative.',
+      assetUrl: LOST_CONNECTION_WEBM_URL,
+    },
+    {
+      path: 'lost-connection-overlay/assets/trivia-rumble-arena-poster.jpg',
+      name: 'assets/trivia-rumble-arena-poster.jpg',
+      language: 'image',
+      description: 'High-res poster fallback image.',
+      assetUrl: LOST_CONNECTION_POSTER_URL,
+    },
+  ],
+};
+
+export const PING_METER_PACKAGE: WidgetPackageBundle = {
+  id: 'pingMeter',
+  folderName: 'ping-meter-widget',
+  title: 'Real-Time Ping HUD Badge',
+  zipFilename: 'ping-meter-widget.zip',
+  files: [
+    {
+      path: 'ping-meter-widget/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Step-by-step plain-text integration guide for any app or game, including transparency, placement, and sizing instructions.',
+      content: pingHowToUseTxtRaw,
+    },
+    {
+      path: 'ping-meter-widget/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start Markdown reference for the real-time Ping HUD Badge folder.',
+      content: pingReadmeRaw,
+    },
+    {
+      path: 'ping-meter-widget/ping-meter.js',
+      name: 'ping-meter.js',
+      language: 'javascript',
+      description: 'Zero-dependency ES module measuring real-time HTTP RTT ping with transparent HUD Badge display.',
+      content: pingJsRaw,
+    },
+    {
+      path: 'ping-meter-widget/ping-meter.d.ts',
+      name: 'ping-meter.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for ping-meter.js.',
+      content: pingDtsRaw,
+    },
+    {
+      path: 'ping-meter-widget/ping-meter-sizing.js',
+      name: 'ping-meter-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing & placement module for resizing smaller/bigger, custom dimensions, and placing anywhere in any section.',
+      content: pingSizingJsRaw,
+    },
+    {
+      path: 'ping-meter-widget/ping-meter-sizing.d.ts',
+      name: 'ping-meter-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for ping-meter-sizing.js.',
+      content: pingSizingDtsRaw,
+    },
+    {
+      path: 'ping-meter-widget/PingMeterWidget.tsx',
+      name: 'PingMeterWidget.tsx',
+      language: 'tsx',
+      description: 'Drop-in React wrapper component exposing real-time ping, transparency, placement, and sizing props.',
+      content: pingTsxRaw,
+    },
+    {
+      path: 'ping-meter-widget/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Standalone runnable HTML demo with sizing, transparency, and corner placement controls.',
+      content: pingExampleHtmlRaw,
+    },
+  ],
+};
+
+export const ARENA_SYNC_OVERLAY_PACKAGE: WidgetPackageBundle = {
+  id: 'arenaSyncOverlay',
+  folderName: 'arena-sync-overlay',
+  title: 'Arena Sync & Connection Overlay',
+  zipFilename: 'arena-sync-overlay.zip',
+  files: [
+    {
+      path: 'arena-sync-overlay/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration guide for boot loading, background sync, and offline/poor-connection popups.',
+      content: arenaSyncHowToUseTxtRaw,
+    },
+    {
+      path: 'arena-sync-overlay/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start Markdown reference for the arena-sync-overlay folder.',
+      content: arenaSyncReadmeRaw,
+    },
+    {
+      path: 'arena-sync-overlay/arena-sync-overlay.js',
+      name: 'arena-sync-overlay.js',
+      language: 'javascript',
+      description: 'Zero-dependency ES module with offline blob pre-caching, background sync tracker, and real-time connection health probing.',
+      content: arenaSyncJsRaw,
+    },
+    {
+      path: 'arena-sync-overlay/arena-sync-overlay.d.ts',
+      name: 'arena-sync-overlay.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for arena-sync-overlay.js.',
+      content: arenaSyncDtsRaw,
+    },
+    {
+      path: 'arena-sync-overlay/ArenaSyncOverlay.tsx',
+      name: 'ArenaSyncOverlay.tsx',
+      language: 'tsx',
+      description: 'Drop-in React overlay/widget component supporting boot loading, background sync, offline & poor connection states.',
+      content: arenaSyncTsxRaw,
+    },
+    {
+      path: 'arena-sync-overlay/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Standalone runnable HTML demo testing boot loading, background sync, offline, and weak connection states.',
+      content: arenaSyncExampleHtmlRaw,
+    },
+    {
+      path: 'arena-sync-overlay/assets/trivia-rumble-arena-intro.mp4',
+      name: 'assets/trivia-rumble-arena-intro.mp4',
+      language: 'video',
+      description: 'Pre-cached arena-intro-video MP4 looped seamlessly during sync or connection loss.',
+      assetUrl: ARENA_INTRO_MP4_URL,
+    },
+    {
+      path: 'arena-sync-overlay/assets/trivia-rumble-arena-intro.webm',
+      name: 'assets/trivia-rumble-arena-intro.webm',
+      language: 'video',
+      description: 'Pre-cached arena-intro-video WebM alternative.',
+      assetUrl: ARENA_INTRO_WEBM_URL,
+    },
+    {
+      path: 'arena-sync-overlay/assets/trivia-rumble-arena-poster.jpg',
+      name: 'assets/trivia-rumble-arena-poster.jpg',
+      language: 'image',
+      description: 'High-res poster fallback frame.',
+      assetUrl: ARENA_INTRO_POSTER_URL,
+    },
+  ],
+};
 
 export const ARENA_INTRO_PACKAGE: WidgetPackageBundle = {
   id: 'arenaIntro',
@@ -1734,6 +1992,9 @@ export const VOLUME_PACKAGE: WidgetPackageBundle = {
 };
 
 export const WIDGET_PACKAGES: Record<WidgetPackageId, WidgetPackageBundle> = {
+  lostConnection: LOST_CONNECTION_PACKAGE,
+  pingMeter: PING_METER_PACKAGE,
+  arenaSyncOverlay: ARENA_SYNC_OVERLAY_PACKAGE,
   leaderboardLoading: LEADERBOARD_LOADING_PACKAGE,
   answeredWord: ANSWERED_WORD_PACKAGE,
   historyWord: HISTORY_WORD_PACKAGE,

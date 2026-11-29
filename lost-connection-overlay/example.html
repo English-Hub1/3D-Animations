@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lost Connection Fullscreen Overlay · Demo</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0b0e14;
+        color: #f1f5f9;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .stage {
+        position: relative;
+        width: min(860px, 94vw);
+        height: min(520px, 64vh);
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0b1120 100%);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        max-width: 820px;
+      }
+      button {
+        background: #151c2c;
+        color: #e2e8f0;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 8px;
+        padding: 8px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.danger {
+        background: #fb7185;
+        color: #fff;
+        border-color: #fb7185;
+      }
+      .readout {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage" id="app-stage">
+      <div style="text-align:center;color:#94a3b8;font-size:15px;">
+        <strong style="color:#f8fafc;">Your App / Game Background Runs Here</strong><br />
+        <span style="font-size:12px;">Toggle Transparent to see this background right through the fullscreen overlay</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="danger" id="btn-offline">Lost Connection</button>
+      <button type="button" id="btn-poor">Weak Internet</button>
+      <button type="button" id="btn-online">Connected (Hide)</button>
+      <button type="button" id="btn-transparent">Toggle Transparent</button>
+      <button type="button" id="btn-smaller">Smaller -15%</button>
+      <button type="button" id="btn-bigger">Bigger +15%</button>
+    </div>
+
+    <div class="readout" id="status-readout">Fullscreen Overlay · Scale: 100%</div>
+
+    <script type="module">
+      import { createLostConnectionOverlay } from './lost-connection-overlay.js';
+
+      const stage = document.getElementById('app-stage');
+      const readout = document.getElementById('status-readout');
+
+      const lostConn = createLostConnectionOverlay({
+        container: stage,
+        scale: 1.0,
+        transparent: true,
+        autoDetectNetwork: true,
+        allowDismiss: true,
+        onStateChange: (st) => {
+          readout.textContent = `Fullscreen Overlay · Visible: ${st.visible} · Reason: ${st.reason || 'online'} · Transparent: ${st.transparent ? 'On' : 'Off'} · Scale: ${Math.round(st.sizing.scale * 100)}%`;
+        },
+      });
+
+      lostConn.setSimulatedState('offline');
+
+      document.getElementById('btn-offline').addEventListener('click', () => lostConn.setSimulatedState('offline'));
+      document.getElementById('btn-poor').addEventListener('click', () => lostConn.setSimulatedState('poor-connection'));
+      document.getElementById('btn-online').addEventListener('click', () => lostConn.setSimulatedState(null));
+
+      let isTrans = true;
+      document.getElementById('btn-transparent').addEventListener('click', () => {
+        isTrans = !isTrans;
+        lostConn.setTransparent(isTrans);
+      });
+
+      document.getElementById('btn-smaller').addEventListener('click', () => lostConn.makeSmaller(0.15));
+      document.getElementById('btn-bigger').addEventListener('click', () => lostConn.makeBigger(0.15));
+    </script>
+  </body>
+</html>

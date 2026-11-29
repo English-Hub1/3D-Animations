@@ -16,6 +16,8 @@ import {
   Upload,
   Volume2,
   VolumeX,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
 import {
   createVolume3DWidget,
@@ -140,6 +142,24 @@ import { PackageDrawer } from './components/PackageDrawer';
 import { TriviaSoundsStudio } from './components/TriviaSoundsStudio';
 import { SgssIntroVideoStudio } from './components/SgssIntroVideoStudio';
 import { ArenaIntroVideoStudio } from './components/ArenaIntroVideoStudio';
+import { ArenaSyncOverlayStudio } from './components/ArenaSyncOverlayStudio';
+import { LostConnectionOverlayStudio } from './components/LostConnectionOverlayStudio';
+import { PingMeterStudio } from './components/PingMeterStudio';
+import { ArenaSyncOverlay } from '../arena-sync-overlay/ArenaSyncOverlay';
+import type {
+  ArenaSyncOverlayMode,
+  ArenaSyncOverlayState,
+  ArenaSyncReason,
+} from '../arena-sync-overlay/arena-sync-overlay.js';
+import type {
+  LostConnectionOverlayState,
+  LostConnectionReason,
+} from '../lost-connection-overlay/lost-connection-overlay.js';
+import type {
+  PingMeterState,
+  PingMeterTheme,
+} from '../ping-meter-widget/ping-meter.js';
+import type { PingMeterPlacement } from '../ping-meter-widget/ping-meter-sizing.js';
 import type { SoundPlaybackMode } from '../trivia-response-sounds/trivia-response-sounds.js';
 import type { SgssIntroPhase } from '../sgss-intro-video/sgss-intro-video.js';
 import type {
@@ -153,6 +173,9 @@ import type {
 } from '../arena-intro-video/arena-intro-sizing.js';
 import {
   ANSWERED_WORD_BADGE_IMAGE_URL,
+  ARENA_INTRO_MP4_URL,
+  ARENA_INTRO_POSTER_URL,
+  ARENA_INTRO_WEBM_URL,
   ARENA_LOADING_BADGE_IMAGE_URL,
   downloadWidgetFolderZip,
   HISTORY_WORD_BADGE_IMAGE_URL,
@@ -260,8 +283,45 @@ const LEADERBOARD_MOTIONS: { id: LeaderboardLoadingMotionMode; label: string }[]
 ];
 
 export default function App() {
-  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('leaderboardLoading');
+  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('pingMeter');
   const [viewMode, setViewMode] = useState<ViewMode>('3d');
+
+  // Live root app boot & sync state (powers root ArenaSyncOverlay)
+  const [rootAppReady, setRootAppReady] = useState<boolean>(false);
+
+  // Ping HUD Badge Widget state
+  const [pingScale, setPingScale] = useState<number>(1.0);
+  const [pingTheme, setPingTheme] = useState<PingMeterTheme>('dark');
+  const [pingTransparent, setPingTransparent] = useState<boolean>(false);
+  const [pingBgOpacity, setPingBgOpacity] = useState<number>(0.94);
+  const [pingPlacement, setPingPlacement] = useState<PingMeterPlacement>('inline');
+  const [pingLabel, setPingLabel] = useState<string>('Arena Server');
+  const [pingSimulatedMs, setPingSimulatedMs] = useState<number | 'offline' | null>(null);
+  const [pingLiveState, setPingLiveState] = useState<PingMeterState | null>(null);
+
+  // Lost Connection Overlay Studio state (Fullscreen-only, silent, transparent-capable)
+  const [lostConnDevice, setLostConnDevice] = useState<'desktop' | 'phone'>('desktop');
+  const [lostConnScale, setLostConnScale] = useState<number>(1.0);
+  const [lostConnTransparent, setLostConnTransparent] = useState<boolean>(true);
+  const [lostConnBgOpacity, setLostConnBgOpacity] = useState<number>(0.94);
+  const [lostConnSimulatedState, setLostConnSimulatedState] = useState<
+    LostConnectionReason | 'online' | null
+  >('offline');
+  const [lostConnLiveState, setLostConnLiveState] =
+    useState<LostConnectionOverlayState | null>(null);
+
+  // Arena Sync & Connection Overlay Studio state
+  const [syncOverlayMode, setSyncOverlayMode] = useState<ArenaSyncOverlayMode>('overlay');
+  const [syncOverlayDevice, setSyncOverlayDevice] = useState<'desktop' | 'phone'>('desktop');
+  const [syncOverlayMuted, setSyncOverlayMuted] = useState<boolean>(true);
+  const [syncSimulatedState, setSyncSimulatedState] = useState<
+    ArenaSyncReason | 'online' | null
+  >('syncing');
+  const [syncCustomTitle, setSyncCustomTitle] = useState<string>('Background Sync in Progress');
+  const [syncCustomMessage, setSyncCustomMessage] = useState<string>(
+    'Synchronizing arena questions and player rankings...',
+  );
+  const [syncLiveState, setSyncLiveState] = useState<ArenaSyncOverlayState | null>(null);
 
   // Merged Arena Intro Video state
   const [arenaIntroFormat, setArenaIntroFormat] =
@@ -457,6 +517,9 @@ export default function App() {
   zoomLevelRef.current = zoomLevel;
 
   const isDarkTheme =
+    (activeWidget === 'pingMeter' && pingTheme === 'dark') ||
+    activeWidget === 'lostConnection' ||
+    activeWidget === 'arenaSyncOverlay' ||
     activeWidget === 'leaderboardLoading' ||
     activeWidget === 'answeredWord' ||
     activeWidget === 'historyWord' ||
@@ -472,10 +535,30 @@ export default function App() {
     activeWidget === 'music' ||
     activeWidget === 'trivia';
 
+  // Mark root app ready once fonts & initial startup settle
+  useEffect(() => {
+    let cancelled = false;
+    const readyPromise =
+      typeof document !== 'undefined' && document.fonts?.ready
+        ? document.fonts.ready
+        : Promise.resolve();
+    readyPromise.finally(() => {
+      if (!cancelled) {
+        setRootAppReady(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Mount Three.js 3D Widget for the active subject
   useEffect(() => {
     if (
       viewMode !== '3d' ||
+      activeWidget === 'lostConnection' ||
+      activeWidget === 'pingMeter' ||
+      activeWidget === 'arenaSyncOverlay' ||
       activeWidget === 'triviaSounds' ||
       activeWidget === 'sgssIntro' ||
       activeWidget === 'arenaIntro'
@@ -793,6 +876,9 @@ export default function App() {
   useEffect(() => {
     if (
       viewMode !== 'image' ||
+      activeWidget === 'lostConnection' ||
+      activeWidget === 'pingMeter' ||
+      activeWidget === 'arenaSyncOverlay' ||
       activeWidget === 'triviaSounds' ||
       activeWidget === 'sgssIntro' ||
       activeWidget === 'arenaIntro'
@@ -1394,7 +1480,13 @@ export default function App() {
   );
 
   const activeFolderZipLabel =
-    activeWidget === 'leaderboardLoading'
+    activeWidget === 'lostConnection'
+      ? 'Download Lost Connection (.zip)'
+      : activeWidget === 'pingMeter'
+      ? 'Download Ping Meter (.zip)'
+      : activeWidget === 'arenaSyncOverlay'
+      ? 'Download Sync Overlay (.zip)'
+      : activeWidget === 'leaderboardLoading'
       ? 'Download Leaderboard 3D (.zip)'
       : activeWidget === 'answeredWord'
       ? 'Download 0/1 Answered (.zip)'
@@ -1452,7 +1544,13 @@ export default function App() {
                     : VOLUME_BADGE_IMAGE_URL;
 
   const hoverInstruction =
-    activeWidget === 'leaderboardLoading'
+    activeWidget === 'lostConnection'
+      ? 'Standalone instant Lost Connection & Weak Internet overlay (zero transitions) · Resize Smaller/Bigger or test states below'
+      : activeWidget === 'pingMeter'
+      ? 'Real-time Ping HUD Badge (1s live) · Toggle Transparent, place anywhere in a section, or resize to any scale below'
+      : activeWidget === 'arenaSyncOverlay'
+      ? 'Auto-pops up on initial app load, background sync, lost internet, or weak connection · Simulate any state below'
+      : activeWidget === 'leaderboardLoading'
       ? 'Scroll manually with mouse wheel or drag the 3D violet scrollbar · Drag frame to orbit · Click for sync pulse'
       : activeWidget === 'answeredWord'
       ? lastAnsweredChar
@@ -1539,6 +1637,9 @@ export default function App() {
         >
           {(
             [
+              { id: 'lostConnection', label: 'Lost Connection' },
+              { id: 'pingMeter', label: 'Ping Meter' },
+              { id: 'arenaSyncOverlay', label: 'Sync Overlay' },
               { id: 'leaderboardLoading', label: 'Leaderboard 3D' },
               { id: 'answeredWord', label: '0/1 Answered' },
               { id: 'historyWord', label: 'History 3D' },
@@ -1607,7 +1708,39 @@ export default function App() {
 
       {/* Main Unobstructed 3D / Video Viewport */}
       <main className="relative min-h-0 flex-1 overflow-hidden">
-        {activeWidget === 'arenaIntro' ? (
+        {activeWidget === 'lostConnection' ? (
+          <LostConnectionOverlayStudio
+            device={lostConnDevice}
+            scale={lostConnScale}
+            transparent={lostConnTransparent}
+            backgroundOpacity={lostConnBgOpacity}
+            simulatedState={lostConnSimulatedState}
+            onOverlayStateChange={setLostConnLiveState}
+          />
+        ) : activeWidget === 'pingMeter' ? (
+          <PingMeterStudio
+            scale={pingScale}
+            theme={pingTheme}
+            transparent={pingTransparent}
+            backgroundOpacity={pingBgOpacity}
+            placement={pingPlacement}
+            label={pingLabel}
+            intervalMs={1000}
+            simulatedPingMs={pingSimulatedMs}
+            onPingState={setPingLiveState}
+          />
+        ) : activeWidget === 'arenaSyncOverlay' ? (
+          <ArenaSyncOverlayStudio
+            mode={syncOverlayMode}
+            device={syncOverlayDevice}
+            muted={syncOverlayMuted}
+            simulatedState={syncSimulatedState}
+            syncTitle={syncCustomTitle}
+            syncMessage={syncCustomMessage}
+            onOverlayStateChange={setSyncLiveState}
+            onSelectSimulatedState={setSyncSimulatedState}
+          />
+        ) : activeWidget === 'arenaIntro' ? (
           <ArenaIntroVideoStudio
             format={arenaIntroFormat}
             fitMode={arenaIntroFitMode}
@@ -1766,6 +1899,33 @@ export default function App() {
         {/* Mobile Mode Switch Strip */}
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 lg:hidden">
           <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[#12161f]/95 p-1 text-xs text-slate-200 border border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveWidget('lostConnection')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'lostConnection' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Lost Connection
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveWidget('pingMeter')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'pingMeter' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Ping Meter
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveWidget('arenaSyncOverlay')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'arenaSyncOverlay' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Sync Overlay
+            </button>
             <button
               type="button"
               onClick={() => setActiveWidget('leaderboardLoading')}
@@ -1960,7 +2120,73 @@ export default function App() {
           </div>
 
           <div className="rounded-xl border border-white/10 bg-[#12161f]/95 px-4 py-2.5 text-right text-white shadow-md">
-            {activeWidget === 'leaderboardLoading' ? (
+            {activeWidget === 'lostConnection' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  Lost Connection · Fullscreen Overlay ·{' '}
+                  {lostConnTransparent
+                    ? 'Transparent'
+                    : `${Math.round(lostConnBgOpacity * 100)}% BG`}{' '}
+                  · {Math.round(lostConnScale * 100)}%
+                </div>
+                <div
+                  className={`font-mono text-base font-semibold tracking-tight tabular-nums ${
+                    lostConnLiveState?.reason === 'offline'
+                      ? 'text-rose-400'
+                      : lostConnLiveState?.reason === 'poor-connection'
+                        ? 'text-amber-300'
+                        : 'text-emerald-400'
+                  }`}
+                >
+                  {lostConnLiveState?.visible
+                    ? `Active · ${lostConnLiveState.reason}`
+                    : 'Standby · Connected'}
+                </div>
+              </>
+            ) : activeWidget === 'pingMeter' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  HUD Badge · {pingTransparent ? 'Transparent' : `${Math.round(pingBgOpacity * 100)}% BG`} · {Math.round(pingScale * 100)}%
+                </div>
+                <div
+                  className={`font-mono text-base font-semibold tracking-tight tabular-nums ${
+                    pingLiveState?.quality === 'offline' || pingLiveState?.quality === 'poor'
+                      ? 'text-rose-400'
+                      : pingLiveState?.quality === 'fair'
+                        ? 'text-amber-300'
+                        : 'text-emerald-400'
+                  }`}
+                >
+                  {pingLiveState
+                    ? pingLiveState.online && pingLiveState.pingMs !== null
+                      ? `${pingLiveState.pingMs} ms · ${formatTitleCase(pingLiveState.quality)}`
+                      : 'Offline'
+                    : 'Measuring...'}
+                </div>
+              </>
+            ) : activeWidget === 'arenaSyncOverlay' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  Sync Overlay · {syncOverlayMode === 'widget' ? 'Corner Widget' : 'Full Overlay'} ·{' '}
+                  {syncOverlayDevice === 'phone' ? 'Phone 9:16' : 'Desktop 16:9'}
+                </div>
+                <div
+                  className={`font-mono text-base font-semibold tracking-tight tabular-nums ${
+                    syncLiveState?.reason === 'offline'
+                      ? 'text-rose-400'
+                      : syncLiveState?.reason === 'poor-connection'
+                        ? 'text-amber-300'
+                        : syncLiveState?.visible
+                          ? 'text-sky-400'
+                          : 'text-emerald-400'
+                  }`}
+                >
+                  {syncLiveState?.visible
+                    ? `Active · ${syncLiveState.reason}`
+                    : 'Standby · Connected'}
+                </div>
+              </>
+            ) : activeWidget === 'leaderboardLoading' ? (
               <>
                 <div className="text-[11px] font-medium text-slate-400">
                   Leaderboard 3D · {formatTitleCase(leaderboardMotion)} ·{' '}
@@ -2185,7 +2411,482 @@ export default function App() {
             </button>
           </div>
 
-          {activeWidget === 'leaderboardLoading' ? (
+          {activeWidget === 'lostConnection' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div
+                  role="group"
+                  aria-label="Simulate lost connection state"
+                  className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                >
+                  {(
+                    [
+                      { id: 'offline', label: 'Lost Connection' },
+                      { id: 'poor-connection', label: 'Weak Internet' },
+                      { id: 'online', label: 'Connected (Hide)' },
+                    ] as const
+                  ).map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setLostConnSimulatedState(st.id)}
+                      className={`cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        lostConnSimulatedState === st.id
+                          ? st.id === 'offline'
+                            ? 'bg-rose-500 text-white font-semibold'
+                            : st.id === 'poor-connection'
+                              ? 'bg-amber-400 text-slate-950 font-semibold'
+                              : 'bg-emerald-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800/90 px-2 py-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLostConnScale((s) => Math.max(0.45, Number((s - 0.15).toFixed(2))))
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                  >
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Smaller
+                  </button>
+                  <span className="min-w-[44px] text-center font-mono text-xs font-semibold text-sky-400 tabular-nums">
+                    {Math.round(lostConnScale * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLostConnScale((s) => Math.min(1.8, Number((s + 0.15).toFixed(2))))
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Bigger
+                  </button>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Preview device"
+                  className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1 shrink-0"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setLostConnDevice('desktop')}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      lostConnDevice === 'desktop'
+                        ? 'bg-sky-500 text-slate-950 font-semibold'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+                    Desktop
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLostConnDevice('phone')}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      lostConnDevice === 'phone'
+                        ? 'bg-sky-500 text-slate-950 font-semibold'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                    Phone 9:16
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-2.5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setLostConnTransparent((t) => !t)}
+                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                      lostConnTransparent
+                        ? 'border-sky-400 bg-sky-500 text-slate-950'
+                        : 'border-white/10 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    }`}
+                  >
+                    {lostConnTransparent ? 'Transparent: On' : 'Transparent: Off'}
+                  </button>
+
+                  {!lostConnTransparent && (
+                    <label className="flex items-center gap-2 min-w-[160px]">
+                      <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                        BG Opacity
+                      </span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={lostConnBgOpacity}
+                        onChange={(e) => setLostConnBgOpacity(Number(e.target.value))}
+                        className="studio-slider w-24"
+                        style={{
+                          background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${lostConnBgOpacity * 100}%, #334155 ${lostConnBgOpacity * 100}%, #334155 100%)`,
+                          height: '6px',
+                          borderRadius: '9999px',
+                        }}
+                      />
+                      <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                        {Math.round(lostConnBgOpacity * 100)}%
+                      </span>
+                    </label>
+                  )}
+                </div>
+
+                <span className="rounded-lg border border-sky-400/25 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-300">
+                  Fullscreen Overlay · Silent
+                </span>
+              </div>
+            </div>
+          ) : activeWidget === 'pingMeter' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800/90 px-2 py-1">
+                  <button
+                    type="button"
+                    onClick={() => setPingScale((s) => Math.max(0.4, Number((s - 0.15).toFixed(2))))}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                  >
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Smaller
+                  </button>
+                  <span className="min-w-[44px] text-center font-mono text-xs font-semibold text-sky-400 tabular-nums">
+                    {Math.round(pingScale * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPingScale((s) => Math.min(2.5, Number((s + 0.15).toFixed(2))))}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Bigger
+                  </button>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="HUD Badge section placement"
+                  className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                >
+                  {(
+                    [
+                      { id: 'inline', label: 'Center' },
+                      { id: 'top-left', label: 'Top Left' },
+                      { id: 'top-right', label: 'Top Right' },
+                      { id: 'bottom-left', label: 'Bottom Left' },
+                      { id: 'bottom-right', label: 'Bottom Right' },
+                    ] as const
+                  ).map((pos) => (
+                    <button
+                      key={pos.id}
+                      type="button"
+                      onClick={() => setPingPlacement(pos.id)}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        pingPlacement === pos.id
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {pos.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Ping simulation"
+                  className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1 shrink-0"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setPingSimulatedMs(null)}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      pingSimulatedMs === null
+                        ? 'bg-emerald-500 text-slate-950 font-semibold'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    Real-Time Live
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPingSimulatedMs(420)}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      pingSimulatedMs === 420
+                        ? 'bg-amber-400 text-slate-950 font-semibold'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    Poor 420ms
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPingSimulatedMs('offline')}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      pingSimulatedMs === 'offline'
+                        ? 'bg-rose-500 text-white font-semibold'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    Offline
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-2.5">
+                <label className="flex flex-1 items-center gap-2 min-w-[180px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Label
+                  </span>
+                  <input
+                    type="text"
+                    value={pingLabel}
+                    onChange={(e) => setPingLabel(e.target.value)}
+                    placeholder="Arena Server"
+                    className="h-8 w-full rounded-lg border border-white/10 bg-slate-800/90 px-2.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => setPingTransparent((t) => !t)}
+                  className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    pingTransparent
+                      ? 'border-sky-400 bg-sky-500 text-slate-950'
+                      : 'border-white/10 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                  }`}
+                >
+                  {pingTransparent ? 'Transparent: On' : 'Transparent: Off'}
+                </button>
+
+                {!pingTransparent && (
+                  <label className="flex items-center gap-2 min-w-[160px]">
+                    <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                      BG Opacity
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={pingBgOpacity}
+                      onChange={(e) => setPingBgOpacity(Number(e.target.value))}
+                      className="studio-slider w-24"
+                      style={{
+                        background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${pingBgOpacity * 100}%, #334155 ${pingBgOpacity * 100}%, #334155 100%)`,
+                        height: '6px',
+                        borderRadius: '9999px',
+                      }}
+                    />
+                    <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                      {Math.round(pingBgOpacity * 100)}%
+                    </span>
+                  </label>
+                )}
+
+                <div
+                  role="group"
+                  aria-label="Ping HUD text theme"
+                  className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setPingTheme('dark')}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      pingTheme === 'dark'
+                        ? 'bg-sky-500 text-slate-950 font-semibold'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    Dark
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPingTheme('light')}
+                    className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                      pingTheme === 'light'
+                        ? 'bg-sky-500 text-slate-950 font-semibold'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    Light
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'arenaSyncOverlay' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="Simulate connection and sync state"
+                    className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    {(
+                      [
+                        { id: 'loading', label: 'App Loading' },
+                        { id: 'syncing', label: 'Background Sync' },
+                        { id: 'offline', label: 'Lost Connection' },
+                        { id: 'poor-connection', label: 'Weak Internet' },
+                        { id: 'online', label: 'Connected (Hide)' },
+                      ] as const
+                    ).map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => setSyncSimulatedState(st.id)}
+                        className={`cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          syncSimulatedState === st.id
+                            ? st.id === 'offline'
+                              ? 'bg-rose-500 text-white font-semibold'
+                              : st.id === 'poor-connection'
+                                ? 'bg-amber-400 text-slate-950 font-semibold'
+                                : st.id === 'online'
+                                  ? 'bg-emerald-500 text-slate-950 font-semibold'
+                                  : 'bg-sky-500 text-slate-950 font-semibold'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {st.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div
+                    role="group"
+                    aria-label="Overlay layout mode"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSyncOverlayMode('overlay')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        syncOverlayMode === 'overlay'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Full Overlay
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSyncOverlayMode('widget')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        syncOverlayMode === 'widget'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Corner Widget
+                    </button>
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-label="Preview device"
+                    className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSyncOverlayDevice('desktop')}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        syncOverlayDevice === 'desktop'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+                      Desktop
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSyncOverlayDevice('phone')}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        syncOverlayDevice === 'phone'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                      Phone 9:16
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSyncOverlayMuted((m) => !m)}
+                    className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap ${
+                      !syncOverlayMuted
+                        ? 'border-sky-400/50 bg-sky-500/20 text-sky-300'
+                        : 'border-white/10 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    }`}
+                  >
+                    {syncOverlayMuted ? (
+                      <>
+                        <VolumeX className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        Muted
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                        Sound On
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 border-t border-white/10 pt-2.5">
+                <label className="flex flex-1 items-center gap-2 min-w-[200px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Sync Title
+                  </span>
+                  <input
+                    type="text"
+                    value={syncCustomTitle}
+                    onChange={(e) => setSyncCustomTitle(e.target.value)}
+                    placeholder="Background Sync in Progress"
+                    className="h-8 w-full rounded-lg border border-white/10 bg-slate-800/90 px-2.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                  />
+                </label>
+
+                <label className="flex flex-[1.5] items-center gap-2 min-w-[240px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Sync Subtitle
+                  </span>
+                  <input
+                    type="text"
+                    value={syncCustomMessage}
+                    onChange={(e) => setSyncCustomMessage(e.target.value)}
+                    placeholder="Synchronizing arena questions and player rankings..."
+                    className="h-8 w-full rounded-lg border border-white/10 bg-slate-800/90 px-2.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                  />
+                </label>
+
+                <div className="flex items-center gap-2 text-xs text-slate-400 whitespace-nowrap shrink-0">
+                  {syncLiveState?.online !== false ? (
+                    <Wifi className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                  ) : (
+                    <WifiOff className="h-3.5 w-3.5 text-rose-400" aria-hidden="true" />
+                  )}
+                  <span>Auto-detects real offline &amp; weak internet</span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'leaderboardLoading' ? (
             <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
@@ -5024,6 +5725,22 @@ export default function App() {
         onClose={() => setPackageOpen(false)}
         onDownloadZip={handleDownloadZip}
         isDownloading={isDownloading}
+      />
+
+      {/* Live root overlay: shows arena-intro-video during app boot & whenever internet drops or degrades */}
+      <ArenaSyncOverlay
+        mp4Src={ARENA_INTRO_MP4_URL}
+        webmSrc={ARENA_INTRO_WEBM_URL}
+        posterSrc={ARENA_INTRO_POSTER_URL}
+        mode="overlay"
+        format="auto"
+        showOnBoot={true}
+        appReady={rootAppReady}
+        minBootDurationMs={1800}
+        autoDetectNetwork={true}
+        allowDismiss={true}
+        showModeSwitch={true}
+        muted={true}
       />
     </div>
   );

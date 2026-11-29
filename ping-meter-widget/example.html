@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ping HUD Badge · Real-Time Demo</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0b0e14;
+        color: #f1f5f9;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .stage {
+        position: relative;
+        width: min(640px, 92vw);
+        height: 260px;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        max-width: 720px;
+      }
+      button {
+        background: #151c2c;
+        color: #e2e8f0;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 8px;
+        padding: 8px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .readout {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div id="ping-mount"></div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="btn-smaller">Smaller -15%</button>
+      <button type="button" id="btn-bigger">Bigger +15%</button>
+      <button type="button" id="btn-transparent">Toggle Transparent</button>
+      <button type="button" id="btn-theme">Light / Dark Text</button>
+      <button type="button" id="btn-pos-inline">Center</button>
+      <button type="button" id="btn-pos-tr">Top Right</button>
+      <button type="button" id="btn-pos-bl">Bottom Left</button>
+      <button type="button" id="btn-live">Live Ping</button>
+      <button type="button" id="btn-poor">Poor 420ms</button>
+      <button type="button" id="btn-offline">Offline</button>
+    </div>
+
+    <div class="readout" id="size-readout">HUD Badge · Scale: 100% · Measuring in real time...</div>
+
+    <script type="module">
+      import { createPingMeter } from './ping-meter.js';
+
+      const mount = document.getElementById('ping-mount');
+      const readout = document.getElementById('size-readout');
+
+      const meter = createPingMeter(mount, {
+        theme: 'dark',
+        transparent: false,
+        label: 'Arena Ping',
+        intervalMs: 1000,
+        placement: 'inline',
+        onPing: (st) => {
+          readout.textContent = `Ping: ${st.pingMs ?? 'Offline'} · Scale: ${Math.round(st.sizing.scale * 100)}% · Placement: ${st.sizing.placement} · Transparent: ${st.transparent ? 'Yes' : 'No'}`;
+        },
+      });
+
+      const refreshReadout = () => {
+        const st = meter.getState();
+        readout.textContent = `Ping: ${st.pingMs ?? 'Offline'} · Scale: ${Math.round(st.sizing.scale * 100)}% · Placement: ${st.sizing.placement} · Transparent: ${st.transparent ? 'Yes' : 'No'}`;
+      };
+
+      document.getElementById('btn-smaller').addEventListener('click', () => {
+        meter.makeSmaller(0.15);
+        refreshReadout();
+      });
+      document.getElementById('btn-bigger').addEventListener('click', () => {
+        meter.makeBigger(0.15);
+        refreshReadout();
+      });
+
+      let isTransparent = false;
+      document.getElementById('btn-transparent').addEventListener('click', () => {
+        isTransparent = !isTransparent;
+        meter.setTransparent(isTransparent);
+        refreshReadout();
+      });
+
+      let isDark = true;
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        isDark = !isDark;
+        meter.setTheme(isDark ? 'dark' : 'light');
+      });
+
+      document.getElementById('btn-pos-inline').addEventListener('click', () => {
+        meter.setPlacement('inline', 'relative');
+        refreshReadout();
+      });
+      document.getElementById('btn-pos-tr').addEventListener('click', () => {
+        meter.setPlacement('top-right', 'absolute', 16, 16);
+        refreshReadout();
+      });
+      document.getElementById('btn-pos-bl').addEventListener('click', () => {
+        meter.setPlacement('bottom-left', 'absolute', 16, 16);
+        refreshReadout();
+      });
+
+      document.getElementById('btn-live').addEventListener('click', () => meter.setSimulatedPing(null));
+      document.getElementById('btn-poor').addEventListener('click', () => meter.setSimulatedPing(420));
+      document.getElementById('btn-offline').addEventListener('click', () => meter.setSimulatedPing('offline'));
+    </script>
+  </body>
+</html>

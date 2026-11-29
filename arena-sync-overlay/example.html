@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arena Sync &amp; Connection Overlay · Demo</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0b0e14;
+        color: #f1f5f9;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .card {
+        width: 100%;
+        max-width: 720px;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: #121722;
+        padding: 24px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+      }
+      p {
+        margin: 0 0 18px;
+        font-size: 14px;
+        color: #94a3b8;
+        line-height: 1.5;
+      }
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      button {
+        background: #1e293b;
+        color: #f1f5f9;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary {
+        background: #38bdf8;
+        color: #06101c;
+        border-color: #38bdf8;
+      }
+      .status {
+        margin-top: 18px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #0b0e14;
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        color: #38bdf8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Arena Intro Video Sync &amp; Connection Overlay</h1>
+      <p>
+        This overlay automatically popped up while the page booted, cached the video locally in
+        memory, and continues monitoring your internet connection. Test any trigger below:
+      </p>
+      <div class="btn-row">
+        <button type="button" class="primary" id="btn-sync">Simulate 3.5s Background Sync</button>
+        <button type="button" id="btn-offline">Simulate Lost Connection</button>
+        <button type="button" id="btn-poor">Simulate Poor Connection</button>
+        <button type="button" id="btn-widget">Toggle Floating Widget Mode</button>
+        <button type="button" id="btn-restore">Restore Online</button>
+      </div>
+      <div class="status" id="status-line">Initializing...</div>
+    </div>
+
+    <script type="module">
+      import { createArenaSyncOverlay } from './arena-sync-overlay.js';
+
+      const statusLine = document.getElementById('status-line');
+
+      const overlay = createArenaSyncOverlay({
+        mode: 'overlay',
+        format: 'auto',
+        showOnBoot: true,
+        minBootDurationMs: 2000,
+        allowDismiss: true,
+        showModeSwitch: true,
+        onStateChange: (st) => {
+          statusLine.textContent = `Visible: ${st.visible} · Reason: ${st.reason || 'none'} · Online: ${st.online} · Quality: ${st.networkQuality}`;
+        },
+      });
+
+      // Mark app ready once initial boot tasks complete
+      setTimeout(() => overlay.markAppReady(), 2200);
+
+      document.getElementById('btn-sync').addEventListener('click', () => {
+        overlay.trackSync(
+          new Promise((resolve) => setTimeout(resolve, 3500)),
+          'Syncing Match History',
+          'Fetching updated leaderboard and question bank...',
+        );
+      });
+
+      document.getElementById('btn-offline').addEventListener('click', () => {
+        overlay.setSimulatedState('offline');
+      });
+
+      document.getElementById('btn-poor').addEventListener('click', () => {
+        overlay.setSimulatedState('poor-connection');
+      });
+
+      document.getElementById('btn-widget').addEventListener('click', () => {
+        const next = overlay.getState().mode === 'overlay' ? 'widget' : 'overlay';
+        overlay.setMode(next);
+      });
+
+      document.getElementById('btn-restore').addEventListener('click', () => {
+        overlay.setSimulatedState(null);
+        overlay.markAppReady();
+      });
+    </script>
+  </body>
+</html>
