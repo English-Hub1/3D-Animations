@@ -9,7 +9,8 @@ import { createLeaderboardLoading3DWidget } from './leaderboard-loading-3d-widge
 import { createLeaderboardLoading3DSizer } from './leaderboard-loading-3d-widget/leaderboard-loading-sizing.js';
 
 const el = document.getElementById('leaderboard-loader');
-const sizer = createLeaderboardLoading3DSizer(el, 'lg');
+// Adapts automatically across Phone Portrait (9:16), Tablet, & Desktop Full Screen:
+const sizer = createLeaderboardLoading3DSizer(el, 'auto');
 
 const loader = createLeaderboardLoading3DWidget(el, {
   playersLabel: '2,006 players',
@@ -19,11 +20,11 @@ const loader = createLeaderboardLoading3DWidget(el, {
   showStudioFloor: false,
 });
 
-// Scroll manually via API (or use mouse wheel / drag the 3D violet scrollbar):
-// loader.scrollBy(120);
-// Resize smaller or bigger at runtime:
+// Switch device presets or resize at runtime:
+// sizer.setPreset('phone-portrait');
+// sizer.setPreset('desktop-full');
 // sizer.makeSmaller(0.2);
 // sizer.makeBigger(0.2);
 ```
 
-See **`HOW_TO_USE_README.txt`** for complete Vanilla JS, React, TypeScript, Game HUD, 2.5D image fallback, and sizing instructions.
+See **`HOW_TO_USE_README.txt`** for complete Vanilla JS, React, TypeScript, Game HUD, 2.5D image fallback, and cross-device sizing instructions.

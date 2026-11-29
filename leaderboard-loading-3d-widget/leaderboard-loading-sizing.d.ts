@@ -1,9 +1,22 @@
-export type LeaderboardLoadingSizePreset = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
+export type LeaderboardLoadingSizePreset =
+  | 'auto'
+  | 'phone-portrait'
+  | 'tablet'
+  | 'desktop-full'
+  | 'xs'
+  | 'sm'
+  | 'md'
+  | 'lg'
+  | 'xl'
+  | 'full';
 
 export interface LeaderboardLoadingSizeConfig {
   preset?: LeaderboardLoadingSizePreset;
   width?: number | string;
   height?: number | string;
+  maxWidth?: number | string;
+  maxHeight?: number | string;
+  aspectRatio?: string;
   scale?: number;
 }
 
@@ -12,6 +25,7 @@ export interface AppliedLeaderboardLoadingSize {
   height: number | string;
   scale: number;
   preset: string;
+  resolvedDevice: 'phone-portrait' | 'tablet' | 'desktop-full';
 }
 
 export interface LeaderboardLoading3DSizer {
@@ -21,12 +35,23 @@ export interface LeaderboardLoading3DSizer {
   makeSmaller(step?: number): AppliedLeaderboardLoadingSize;
   makeBigger(step?: number): AppliedLeaderboardLoadingSize;
   getSize(): AppliedLeaderboardLoadingSize;
+  destroy(): void;
 }
 
 export const LEADERBOARD_LOADING_SIZE_PRESETS: Record<
-  LeaderboardLoadingSizePreset,
-  { width: number | string; height: number | string }
+  Exclude<LeaderboardLoadingSizePreset, 'auto'>,
+  {
+    width: number | string;
+    height: number | string;
+    maxWidth?: string;
+    maxHeight?: string;
+    aspectRatio?: string;
+  }
 >;
+
+export function resolveLeaderboardDevicePreset(
+  container?: HTMLElement | null,
+): 'phone-portrait' | 'tablet' | 'desktop-full';
 
 export function applyLeaderboardLoading3DSize(
   container: HTMLElement,

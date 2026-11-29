@@ -688,9 +688,20 @@ export function createLeaderboardLoading3DWidget(container, userOptions = {}) {
     scene.fog = new THREE.FogExp2(options.background, 0.036);
   }
 
-  const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 70);
-  const getFittedZ = (aspect) => Math.max(6.8, 5.1 / Math.max(aspect, 0.65));
-  const DEFAULT_CAM_POS = new THREE.Vector3(-0.35, 0.12, getFittedZ(width / height));
+  const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 90);
+  const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(34 * 0.5));
+  const getFittedZ = (aspect) => {
+    const safeAspect = Math.max(0.32, aspect || 1);
+    const zForHeight = (3.55 / 2) / tanHalfFov;
+    const zForWidth = (5.45 / 2) / (tanHalfFov * safeAspect);
+    return Math.max(6.2, zForHeight, zForWidth);
+  };
+  let currentAspect = width / Math.max(1, height);
+  const DEFAULT_CAM_POS = new THREE.Vector3(
+    currentAspect < 0.85 ? 0 : -0.32,
+    0.1,
+    getFittedZ(currentAspect),
+  );
   const DEFAULT_TARGET = new THREE.Vector3(0, 0.0, 0);
   camera.position.copy(DEFAULT_CAM_POS);
 
@@ -707,6 +718,7 @@ export function createLeaderboardLoading3DWidget(container, userOptions = {}) {
   renderer.domElement.style.display = 'block';
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
+  renderer.domElement.style.touchAction = 'none';
   container.appendChild(renderer.domElement);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -902,7 +914,7 @@ export function createLeaderboardLoading3DWidget(container, userOptions = {}) {
   disposables.push(scrollThumbGeo, scrollThumbMat);
 
   // Invisible wider hit plane over the right-side scrollbar rail for effortless mouse/touch dragging
-  const scrollRailHitGeo = new THREE.PlaneGeometry(0.32, PANEL_H * 0.72);
+  const scrollRailHitGeo = new THREE.PlaneGeometry(0.42, PANEL_H * 0.74);
   const scrollRailHitMat = new THREE.MeshBasicMaterial({
     transparent: true,
     opacity: 0,
@@ -1034,8 +1046,9 @@ export function createLeaderboardLoading3DWidget(container, userOptions = {}) {
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
-    controls.minDistance = 4.2;
-    controls.maxDistance = 14.0;
+    const initZ = getFittedZ(currentAspect);
+    controls.minDistance = Math.max(3.6, initZ * 0.52);
+    controls.maxDistance = Math.max(14.0, initZ * 1.9);
     controls.minPolarAngle = Math.PI * 0.22;
     controls.maxPolarAngle = Math.PI * 0.74;
     controls.update();
@@ -1199,15 +1212,43 @@ export function createLeaderboardLoading3DWidget(container, userOptions = {}) {
   domEl.addEventListener('webglcontextlost', onContextLost);
   domEl.addEventListener('webglcontextrestored', onContextRestored);
 
+  function applyResponsiveFraming(w, h, refitCamera = false) {
+    const aspect = w / Math.max(1, h);
+    currentAspect = aspect;
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+
+    const fittedZ = getFittedZ(aspect);
+    const isPortrait = aspect < 0.85;
+    DEFAULT_CAM_POS.set(isPortrait ? 0 : -0.32, 0.1, fittedZ);
+
+    backdropMesh.scale.set(
+      Math.max(1, aspect * 0.78),
+      Math.max(1, (1 / Math.max(aspect, 0.42)) * 0.85),
+      1,
+    );
+
+    if (controls) {
+      controls.minDistance = Math.max(3.6, fittedZ * 0.52);
+      controls.maxDistance = Math.max(14.0, fittedZ * 1.9);
+    }
+
+    if (refitCamera || cameraTransitioning) {
+      camera.position.copy(DEFAULT_CAM_POS);
+      if (controls) {
+        controls.target.copy(DEFAULT_TARGET);
+        controls.update();
+      }
+    }
+    renderer.setSize(w, h);
+  }
+
+  applyResponsiveFraming(width, height, true);
+
   const resizeObserver = new ResizeObserver(() => {
     const w = container.clientWidth || 1;
     const h = container.clientHeight || 1;
-    const aspect = w / h;
-    camera.aspect = aspect;
-    camera.updateProjectionMatrix();
-    DEFAULT_CAM_POS.set(-0.35, 0.12, getFittedZ(aspect));
-    if (cameraTransitioning) camera.position.copy(DEFAULT_CAM_POS);
-    renderer.setSize(w, h);
+    applyResponsiveFraming(w, h, true);
   });
   resizeObserver.observe(container);
 
@@ -1289,30 +1330,34 @@ export function createLeaderboardLoading3DWidget(container, userOptions = {}) {
     let rootRotZ = 0;
     let rootScale = 1 + surgeEnergy * 0.04;
 
+    const isPortraitViewport = currentAspect < 0.85;
+    const baseYaw = isPortraitViewport ? 0.035 : 0.09;
+    const yawScale = isPortraitViewport ? 0.65 : 1.0;
+
     if (motionMode === 'scan') {
       rootY = Math.sin(livePhase * 1.5) * 0.045 * amp;
-      rootRotY = 0.08 + Math.sin(livePhase * 1.1) * 0.09 * amp + pointerTiltX * 0.4;
+      rootRotY = baseYaw + Math.sin(livePhase * 1.1) * 0.09 * amp * yawScale + pointerTiltX * 0.4;
       rootRotX = -0.04 + Math.cos(livePhase * 1.4) * 0.04 * amp + pointerTiltY * 0.4;
     } else if (motionMode === 'pulse') {
       const beat = Math.pow(Math.max(0, Math.sin(livePhase * 3.2)), 4);
       rootScale = 1 + beat * 0.055 * amp + surgeEnergy * 0.045;
       rootY = Math.sin(livePhase * 1.5) * 0.03 * amp;
-      rootRotY = 0.08 + Math.cos(livePhase * 0.8) * 0.06 * amp + pointerTiltX * 0.4;
+      rootRotY = baseYaw + Math.cos(livePhase * 0.8) * 0.06 * amp * yawScale + pointerTiltX * 0.4;
       rootRotX = pointerTiltY * 0.4;
     } else if (motionMode === 'orbit') {
       rootY = Math.sin(livePhase * 1.4) * 0.05 * amp;
-      rootRotY = Math.sin(livePhase * 0.9) * 0.22 * amp + pointerTiltX * 0.3;
+      rootRotY = Math.sin(livePhase * 0.9) * 0.22 * amp * yawScale + pointerTiltX * 0.3;
       rootRotX = Math.sin(livePhase * 1.2) * 0.07 * amp + pointerTiltY * 0.3;
       rootRotZ = Math.cos(livePhase * 0.9) * 0.025 * amp;
     } else if (motionMode === 'tilt') {
       rootY = Math.sin(livePhase * 1.3) * 0.02 * amp;
-      rootRotY = pointerTiltX * 1.35 * amp + Math.sin(livePhase * 0.65) * 0.03;
+      rootRotY = pointerTiltX * 1.35 * amp * yawScale + Math.sin(livePhase * 0.65) * 0.03;
       rootRotX = pointerTiltY * 1.2 * amp + Math.cos(livePhase * 0.75) * 0.02;
       rootRotZ = -pointerTiltX * 0.14 * amp;
     } else {
       // 'stream' default matching the dynamic 3D tilt angle in the reference
       rootY = Math.sin(livePhase * 1.4) * 0.055 * amp;
-      rootRotY = 0.09 + Math.sin(livePhase * 0.72) * 0.08 * amp + pointerTiltX * 0.45;
+      rootRotY = baseYaw + Math.sin(livePhase * 0.72) * 0.08 * amp * yawScale + pointerTiltX * 0.45;
       rootRotX = -0.05 + Math.cos(livePhase * 1.0) * 0.032 * amp + pointerTiltY * 0.45;
       rootRotZ = Math.sin(livePhase * 0.85) * 0.015 * amp;
     }

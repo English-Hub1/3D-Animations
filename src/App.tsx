@@ -407,6 +407,9 @@ export default function App() {
   const [leaderboardSpeed, setLeaderboardSpeed] = useState<number>(1.0);
   const [leaderboardIntensity, setLeaderboardIntensity] = useState<number>(1.0);
   const [leaderboardScale, setLeaderboardScale] = useState<number>(1.0);
+  const [leaderboardDevice, setLeaderboardDevice] = useState<'desktop-full' | 'phone-portrait'>(
+    'desktop-full',
+  );
 
   // Shared UI state
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
@@ -1711,16 +1714,32 @@ export default function App() {
             >
               <div
                 ref={canvasMountRef}
-                className="h-full w-full"
+                className={
+                  activeWidget === 'leaderboardLoading' && leaderboardDevice === 'phone-portrait'
+                    ? 'aspect-[9/16] h-[min(74vh,640px)] max-h-full w-auto max-w-[92vw] overflow-hidden rounded-[28px] border-2 border-sky-400/35 bg-[#050812] shadow-2xl'
+                    : 'h-full w-full'
+                }
                 aria-label="Interactive 3D showcase canvas"
               />
             </div>
           )
         ) : (
-          <div className="flex h-full w-full items-center justify-center p-6 md:p-12">
+          <div
+            className={
+              activeWidget === 'leaderboardLoading' && leaderboardDevice === 'desktop-full'
+                ? 'flex h-full w-full items-center justify-center p-0'
+                : 'flex h-full w-full items-center justify-center p-6 md:p-12'
+            }
+          >
             <div
               ref={imageMountRef}
-              className="h-full w-full max-w-3xl transition-transform duration-200"
+              className={
+                activeWidget === 'leaderboardLoading'
+                  ? leaderboardDevice === 'phone-portrait'
+                    ? 'aspect-[9/16] h-[min(74vh,640px)] max-h-full w-auto max-w-[92vw] overflow-hidden rounded-[28px] border-2 border-sky-400/35 bg-[#050812] shadow-2xl transition-transform duration-200'
+                    : 'h-full w-full transition-transform duration-200'
+                  : 'h-full w-full max-w-3xl transition-transform duration-200'
+              }
               style={
                 activeWidget === 'leaderboardLoading'
                   ? { transform: `scale(${leaderboardScale.toFixed(2)})` }
@@ -1944,7 +1963,8 @@ export default function App() {
             {activeWidget === 'leaderboardLoading' ? (
               <>
                 <div className="text-[11px] font-medium text-slate-400">
-                  Leaderboard 3D · {formatTitleCase(leaderboardMotion)}
+                  Leaderboard 3D · {formatTitleCase(leaderboardMotion)} ·{' '}
+                  {leaderboardDevice === 'phone-portrait' ? 'Phone 9:16' : 'Desktop Full'}
                 </div>
                 <div className="font-mono text-base font-semibold tracking-tight text-sky-400 tabular-nums">
                   {leaderboardShowProgress
@@ -2219,7 +2239,38 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div
+                    role="group"
+                    aria-label="Preview device viewport"
+                    className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLeaderboardDevice('desktop-full')}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        leaderboardDevice === 'desktop-full'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+                      Desktop Full
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLeaderboardDevice('phone-portrait')}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        leaderboardDevice === 'phone-portrait'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                      Phone 9:16
+                    </button>
+                  </div>
+
                   <div
                     role="group"
                     aria-label="Render mode"

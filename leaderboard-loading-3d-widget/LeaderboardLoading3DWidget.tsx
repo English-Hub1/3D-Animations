@@ -6,6 +6,10 @@ import {
   type LeaderboardPlayerEntry,
   type LeaderboardScrollState,
 } from './leaderboard-loading-3d.js';
+import {
+  createLeaderboardLoading3DSizer,
+  type LeaderboardLoadingSizePreset,
+} from './leaderboard-loading-sizing.js';
 
 export interface LeaderboardLoading3DWidgetProps {
   title?: string;
@@ -24,6 +28,7 @@ export interface LeaderboardLoading3DWidgetProps {
   enableOrbit?: boolean;
   enableSoundFeedback?: boolean;
   masterVolume?: number;
+  sizePreset?: LeaderboardLoadingSizePreset;
   className?: string;
   onScrollChange?: (scroll: LeaderboardScrollState) => void;
   onClick?: () => void;
@@ -49,6 +54,7 @@ export function LeaderboardLoading3DWidget({
   enableOrbit = true,
   enableSoundFeedback = true,
   masterVolume = 70,
+  sizePreset,
   className = '',
   onScrollChange,
   onClick,
@@ -59,6 +65,15 @@ export function LeaderboardLoading3DWidget({
   onClickRef.current = onClick;
   const onScrollChangeRef = useRef(onScrollChange);
   onScrollChangeRef.current = onScrollChange;
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || !sizePreset) return;
+    const sizer = createLeaderboardLoading3DSizer(el, sizePreset);
+    return () => {
+      sizer.destroy();
+    };
+  }, [sizePreset]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -142,7 +157,11 @@ export function LeaderboardLoading3DWidget({
     <div
       ref={containerRef}
       className={className}
-      style={{ width: '100%', height: '100%', position: 'relative' }}
+      style={
+        sizePreset
+          ? { position: 'relative' }
+          : { width: '100%', height: '100%', minHeight: 220, position: 'relative' }
+      }
       aria-label="Interactive animated 3D Leaderboard loading display"
     />
   );

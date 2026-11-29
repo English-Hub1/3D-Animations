@@ -209,49 +209,63 @@ Always call "loader.destroy()" when loading completes or when unmounting.
 8. HOW THE SIZING FILE WORKS (leaderboard-loading-sizing.js)
 --------------------------------------------------------------------------------
 
-The dedicated sizing file "leaderboard-loading-sizing.js" controls the width and
-height of the widget container so you can make this 3D smaller or bigger at any
-time without writing manual CSS. Both the Three.js 3D widget and the 2.5D image
-widget automatically detect container size changes via ResizeObserver and refit
-cleanly.
+The dedicated sizing file "leaderboard-loading-sizing.js" adapts the 3D widget
+across ANY screen size — from narrow Phone Portrait screens (9:16) to Tablet
+screens and Desktop Full Screens (100% x 100%) — and lets you make the 3D
+smaller or bigger at any time.
 
-Available Size Presets:
-  * 'xs'   -> 220 x 138 px  (compact corner loading badge)
-  * 'sm'   -> 340 x 212 px  (sidebar card or compact loading widget)
-  * 'md'   -> 520 x 325 px  (default balanced loading card)
-  * 'lg'   -> 720 x 450 px  (featured app loading overlay)
-  * 'xl'   -> 960 x 600 px  (large full-stage loading presentation)
-  * 'full' -> 100% x 100%   (fills its parent container completely)
+Both the Three.js 3D widget and the 2.5D image widget watch container size
+changes via ResizeObserver and automatically recalculate 3D camera distance and
+aspect framing so the entire Leaderboard never clips on narrow portrait phones
+or looks too small on wide desktop monitors.
 
-Method 1 — Set an initial size with "applyLeaderboardLoading3DSize(container, size)":
+Available Device & Size Presets:
+  * 'auto'           -> Automatically switches between 'phone-portrait',
+                        'tablet', and 'desktop-full' based on screen size
+                        and window resizes (Recommended for apps!).
+  * 'phone-portrait' -> 360 x 640 px (9:16 mobile portrait, fluid max 100%)
+  * 'tablet'         -> 680 x 500 px (4:3 tablet view, fluid max 100%)
+  * 'desktop-full'   -> 100% x 100% (fills full desktop viewport)
+  * 'xs'             -> 220 x 138 px  (compact corner loading badge)
+  * 'sm'             -> 340 x 212 px  (sidebar card or compact widget)
+  * 'md'             -> 520 x 325 px  (balanced loading card)
+  * 'lg'             -> 720 x 450 px  (featured modal loading overlay)
+  * 'xl'             -> 960 x 600 px  (large stage presentation)
+  * 'full'           -> 100% x 100%   (fills its parent container completely)
+
+Method 1 — Set responsive cross-device size with "applyLeaderboardLoading3DSize":
 
   import { applyLeaderboardLoading3DSize } from './leaderboard-loading-3d-widget/leaderboard-loading-sizing.js';
   import { createLeaderboardLoading3DWidget } from './leaderboard-loading-3d-widget/leaderboard-loading-3d.js';
 
   const slot = document.getElementById('leaderboard-loader');
 
-  // Option A: Use a preset name ('xs', 'sm', 'md', 'lg', 'xl', 'full')
-  applyLeaderboardLoading3DSize(slot, 'lg');
+  // Option A (Recommended): Auto-adapt across Phone Portrait & Desktop Full Screen
+  applyLeaderboardLoading3DSize(slot, 'auto');
 
-  // Option B: Use a scale number (e.g., 0.6 = smaller, 1.5 = bigger)
+  // Option B: Force Phone Portrait (9:16) or Desktop Full Screen
+  applyLeaderboardLoading3DSize(slot, 'phone-portrait');
+  applyLeaderboardLoading3DSize(slot, 'desktop-full');
+
+  // Option C: Use a scale number (e.g., 0.6 = smaller, 1.5 = bigger)
   applyLeaderboardLoading3DSize(slot, 0.75);
-
-  // Option C: Pass custom pixel dimensions
-  applyLeaderboardLoading3DSize(slot, { width: 640, height: 400 });
 
   // Then mount the 3D widget inside the sized slot:
   createLeaderboardLoading3DWidget(slot, { background: 'transparent', showStudioFloor: false });
 
-Method 2 — Resize smaller or bigger dynamically at runtime with
+Method 2 — Resize smaller/bigger or switch devices dynamically at runtime with
            "createLeaderboardLoading3DSizer(container, initialSize)":
 
   import { createLeaderboardLoading3DSizer } from './leaderboard-loading-3d-widget/leaderboard-loading-sizing.js';
 
-  const sizer = createLeaderboardLoading3DSizer(slot, 'md');
+  const sizer = createLeaderboardLoading3DSizer(slot, 'auto');
 
-  sizer.makeSmaller(0.2);          // Shrinks by 20%
-  sizer.makeBigger(0.2);           // Enlarges by 20%
-  sizer.setScale(0.65);            // Exact scale multiplier (0.25 - 3.0)
-  sizer.setPreset('sm');           // Switch to a named preset
-  sizer.setDimensions(800, 500);   // Set explicit pixel dimensions
-  console.log(sizer.getSize());    // Inspect current { width, height, scale, preset }
+  sizer.setPreset('phone-portrait'); // Preview or lock 9:16 mobile portrait
+  sizer.setPreset('desktop-full');   // Expand to Desktop Full Screen
+  sizer.setPreset('auto');           // Auto-adapt on viewport resize
+  sizer.makeSmaller(0.2);            // Shrinks by 20%
+  sizer.makeBigger(0.2);             // Enlarges by 20%
+  sizer.setScale(0.65);              // Exact scale multiplier (0.25 - 3.0)
+  sizer.setDimensions(800, 500);     // Set explicit pixel dimensions
+  console.log(sizer.getSize());      // Inspect { width, height, scale, preset, resolvedDevice }
+  sizer.destroy();                   // Remove window resize listener on cleanup

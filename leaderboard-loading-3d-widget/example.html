@@ -5,8 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Leaderboard Loading 3D — Standalone Live Demo</title>
     <style>
+      html,
       body {
         margin: 0;
+        width: 100%;
+        height: 100%;
         font-family: system-ui, -apple-system, sans-serif;
         background: #050812;
         color: #f8fafc;
@@ -14,10 +17,17 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        min-height: 100vh;
-        gap: 16px;
-        padding: 20px;
+        gap: 14px;
+        padding: 16px;
         box-sizing: border-box;
+      }
+      #stage-wrap {
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       #leaderboard-slot {
         border-radius: 16px;
@@ -30,14 +40,15 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        padding: 12px 16px;
+        padding: 10px 14px;
         border-radius: 14px;
         background: #0f1524;
         border: 1px solid rgba(255, 255, 255, 0.1);
+        max-width: 100%;
       }
       button,
       input {
-        padding: 8px 12px;
+        padding: 7px 11px;
         border-radius: 8px;
         border: 1px solid rgba(255, 255, 255, 0.15);
         background: #1e293b;
@@ -53,6 +64,7 @@
       #status {
         font-size: 13px;
         color: #7dd3fc;
+        text-align: center;
       }
     </style>
     <script type="importmap">
@@ -65,9 +77,14 @@
     </script>
   </head>
   <body>
-    <div id="leaderboard-slot"></div>
-    <div id="status">Scroll with mouse wheel or drag the 3D violet scrollbar · Click hologram for sync pulse · Drag frame to orbit</div>
+    <div id="stage-wrap">
+      <div id="leaderboard-slot"></div>
+    </div>
+    <div id="status">Responsive across Phone Portrait &amp; Desktop Full Screen · Wheel or drag violet scrollbar to scroll</div>
     <div class="bar">
+      <button id="dev-auto">Auto Device</button>
+      <button id="dev-phone">Phone Portrait (9:16)</button>
+      <button id="dev-desktop">Desktop Full</button>
       <button id="m-stream">Stream</button>
       <button id="m-scan">Scan</button>
       <button id="m-pulse">Pulse</button>
@@ -76,7 +93,7 @@
       <button id="btn-scroll-up">Scroll Up</button>
       <button id="btn-scroll-down">Scroll Down</button>
       <button id="btn-sync">Sync Pulse</button>
-      <input id="live-input" type="text" value="1 live" style="width: 90px" aria-label="Live Badge Label" />
+      <input id="live-input" type="text" value="1 live" style="width: 84px" aria-label="Live Badge Label" />
       <button id="btn-smaller">Make Smaller (-)</button>
       <button id="btn-bigger">Make Bigger (+)</button>
     </div>
@@ -88,7 +105,7 @@
       const slot = document.getElementById('leaderboard-slot');
       const status = document.getElementById('status');
 
-      const sizer = createLeaderboardLoading3DSizer(slot, 'lg');
+      const sizer = createLeaderboardLoading3DSizer(slot, 'auto');
       const loader = createLeaderboardLoading3DWidget(slot, {
         playersLabel: '2,006 players',
         liveLabel: '1 live',
@@ -97,6 +114,19 @@
           status.textContent = 'Holographic leaderboard sync pulse triggered!';
         },
       });
+
+      document.getElementById('dev-auto').onclick = () => {
+        const s = sizer.setPreset('auto');
+        status.textContent = `Device mode: Auto (${s.resolvedDevice})`;
+      };
+      document.getElementById('dev-phone').onclick = () => {
+        const s = sizer.setPreset('phone-portrait');
+        status.textContent = `Device mode: Phone Portrait (${s.width} x ${s.height}px)`;
+      };
+      document.getElementById('dev-desktop').onclick = () => {
+        sizer.setPreset('desktop-full');
+        status.textContent = 'Device mode: Desktop Full Screen (100% x 100%)';
+      };
 
       document.getElementById('m-stream').onclick = () => loader.setMotionMode('stream');
       document.getElementById('m-scan').onclick = () => loader.setMotionMode('scan');

@@ -75,14 +75,18 @@ export function createLeaderboardLoadingImageWidget(container, userOptions = {})
     'display: flex',
     'align-items: center',
     'justify-content: center',
+    'overflow: hidden',
     'perspective: 1150px',
     'user-select: none',
+    'touch-action: manipulation',
   ].join(';');
 
   const stage = document.createElement('div');
   stage.style.cssText = [
     'position: relative',
-    'width: min(100%, 760px)',
+    'width: 100%',
+    'max-width: 100%',
+    'max-height: 100%',
     'aspect-ratio: 16 / 9',
     'border-radius: 18px',
     'overflow: hidden',
@@ -203,6 +207,26 @@ export function createLeaderboardLoadingImageWidget(container, userOptions = {})
 
   root.appendChild(stage);
   container.appendChild(root);
+
+  const fitStage = () => {
+    const cw = root.clientWidth || container.clientWidth || 640;
+    const ch = root.clientHeight || container.clientHeight || 360;
+    const pad = cw < 480 ? 12 : 24;
+    const availW = Math.max(120, cw - pad);
+    const availH = Math.max(80, ch - pad);
+    const targetAspect = 16 / 9;
+    let fitW = availW;
+    let fitH = fitW / targetAspect;
+    if (fitH > availH) {
+      fitH = availH;
+      fitW = fitH * targetAspect;
+    }
+    stage.style.width = `${Math.round(fitW)}px`;
+    stage.style.height = `${Math.round(fitH)}px`;
+  };
+  fitStage();
+  const resizeObserver = new ResizeObserver(fitStage);
+  resizeObserver.observe(root);
 
   let phase = 0;
   let prev = performance.now();
@@ -336,6 +360,7 @@ export function createLeaderboardLoadingImageWidget(container, userOptions = {})
     destroy: () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
       if (audioCtx) audioCtx.close().catch(() => {});
       if (root.parentElement === container) container.removeChild(root);
     },
