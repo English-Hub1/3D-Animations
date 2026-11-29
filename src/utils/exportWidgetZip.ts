@@ -99,6 +99,28 @@ import alSizingJsRaw from '../../arena-loading-3d-widget/arena-loading-sizing.js
 import alSizingDtsRaw from '../../arena-loading-3d-widget/arena-loading-sizing.d.ts?raw';
 import alExampleHtmlRaw from '../../arena-loading-3d-widget/example.html?raw';
 
+import qnHowToUseTxtRaw from '../../question-number-3d-widget/HOW_TO_USE_README.txt?raw';
+import qnReadmeRaw from '../../question-number-3d-widget/README.md?raw';
+import qn3dJsRaw from '../../question-number-3d-widget/question-number-3d.js?raw';
+import qn3dDtsRaw from '../../question-number-3d-widget/question-number-3d.d.ts?raw';
+import qnReactWrapperRaw from '../../question-number-3d-widget/QuestionNumber3DWidget.tsx?raw';
+import qnImageWidgetRaw from '../../question-number-3d-widget/question-number-image-widget.js?raw';
+import qnImageWidgetDtsRaw from '../../question-number-3d-widget/question-number-image-widget.d.ts?raw';
+import qnSizingJsRaw from '../../question-number-3d-widget/question-number-sizing.js?raw';
+import qnSizingDtsRaw from '../../question-number-3d-widget/question-number-sizing.d.ts?raw';
+import qnExampleHtmlRaw from '../../question-number-3d-widget/example.html?raw';
+
+import hwHowToUseTxtRaw from '../../history-word-3d-widget/HOW_TO_USE_README.txt?raw';
+import hwReadmeRaw from '../../history-word-3d-widget/README.md?raw';
+import hw3dJsRaw from '../../history-word-3d-widget/history-word-3d.js?raw';
+import hw3dDtsRaw from '../../history-word-3d-widget/history-word-3d.d.ts?raw';
+import hwReactWrapperRaw from '../../history-word-3d-widget/HistoryWord3DWidget.tsx?raw';
+import hwImageWidgetRaw from '../../history-word-3d-widget/history-word-image-widget.js?raw';
+import hwImageWidgetDtsRaw from '../../history-word-3d-widget/history-word-image-widget.d.ts?raw';
+import hwSizingJsRaw from '../../history-word-3d-widget/history-word-sizing.js?raw';
+import hwSizingDtsRaw from '../../history-word-3d-widget/history-word-sizing.d.ts?raw';
+import hwExampleHtmlRaw from '../../history-word-3d-widget/example.html?raw';
+
 import trsHowToUseTxtRaw from '../../trivia-response-sounds/HOW_TO_USE_README.txt?raw';
 import trsReadmeRaw from '../../trivia-response-sounds/README.md?raw';
 import trsJsRaw from '../../trivia-response-sounds/trivia-response-sounds.js?raw';
@@ -145,6 +167,8 @@ import arenaIntroWebmUrl from '../../arena-intro-video/assets/trivia-rumble-aren
 import arenaIntroPosterUrl from '../../arena-intro-video/assets/trivia-rumble-arena-poster.jpg?url';
 
 export type WidgetPackageId =
+  | 'historyWord'
+  | 'questionNumber'
   | 'arenaIntro'
   | 'sgssIntro'
   | 'triviaSounds'
@@ -200,6 +224,12 @@ export const ZOOM_CONTROLS_BADGE_IMAGE_URL =
 
 export const ARENA_LOADING_BADGE_IMAGE_URL =
   '/assets/aistudio/Gemini_Generated_Image_x6zfxnx6zfxnx6zf_ee8ab551.jfif';
+
+export const QUESTION_NUMBER_BADGE_IMAGE_URL =
+  '/assets/aistudio/Gemini_Generated_Image_uojin6uojin6uoji_40622321.jfif';
+
+export const HISTORY_WORD_BADGE_IMAGE_URL =
+  '/assets/aistudio/Gemini_Generated_Image_uojin6uojin6uoji_40622321.jfif';
 
 export const CORRECT_SOUND_WAV_URL = corWavUrl;
 export const WRONG_SOUND_WAV_URL = wrgWavUrl;
@@ -544,6 +574,182 @@ export const TRIVIA_SOUNDS_PACKAGE: WidgetPackageBundle = {
       path: `trivia-response-sounds/${f.path}`,
       name: f.path,
     })),
+  ],
+};
+
+export const HISTORY_WORD_PACKAGE: WidgetPackageBundle = {
+  id: 'historyWord',
+  folderName: 'history-word-3d-widget',
+  title: 'History 3D Word Emblem',
+  zipFilename: 'history-word-3d-widget.zip',
+  files: [
+    {
+      path: 'history-word-3d-widget/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration & sizing guide for any app or game.',
+      content: hwHowToUseTxtRaw,
+    },
+    {
+      path: 'history-word-3d-widget/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start integration guide for the 3D History widget.',
+      content: hwReadmeRaw,
+    },
+    {
+      path: 'history-word-3d-widget/history-word-3d.js',
+      name: 'history-word-3d.js',
+      language: 'javascript',
+      description:
+        'Living Three.js 3D "History" typography with glowing cyan neon circuits, cosmic nebula & HUD rings.',
+      content: hw3dJsRaw,
+    },
+    {
+      path: 'history-word-3d-widget/history-word-3d.d.ts',
+      name: 'history-word-3d.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createHistoryWord3DWidget.',
+      content: hw3dDtsRaw,
+    },
+    {
+      path: 'history-word-3d-widget/HistoryWord3DWidget.tsx',
+      name: 'HistoryWord3DWidget.tsx',
+      language: 'tsx',
+      description: 'Drop-in React wrapper accepting word, motionMode, speed & intensity props.',
+      content: hwReactWrapperRaw,
+    },
+    {
+      path: 'history-word-3d-widget/history-word-image-widget.js',
+      name: 'history-word-image-widget.js',
+      language: 'javascript',
+      description:
+        'Zero-dependency 2.5D animated image widget using history-word-badge.jfif.',
+      content: hwImageWidgetRaw,
+    },
+    {
+      path: 'history-word-3d-widget/history-word-image-widget.d.ts',
+      name: 'history-word-image-widget.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createHistoryWordImageWidget.',
+      content: hwImageWidgetDtsRaw,
+    },
+    {
+      path: 'history-word-3d-widget/history-word-sizing.js',
+      name: 'history-word-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing code file for making this 3D smaller or bigger.',
+      content: hwSizingJsRaw,
+    },
+    {
+      path: 'history-word-3d-widget/history-word-sizing.d.ts',
+      name: 'history-word-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript types for history-word-sizing.js.',
+      content: hwSizingDtsRaw,
+    },
+    {
+      path: 'history-word-3d-widget/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Runnable standalone HTML demo with motion presets & sizing buttons.',
+      content: hwExampleHtmlRaw,
+    },
+    {
+      path: 'history-word-3d-widget/assets/history-word-badge.jfif',
+      name: 'assets/history-word-badge.jfif',
+      language: 'image',
+      description: 'Reference 3D metallic badge image asset.',
+      assetUrl: HISTORY_WORD_BADGE_IMAGE_URL,
+    },
+  ],
+};
+
+export const QUESTION_NUMBER_PACKAGE: WidgetPackageBundle = {
+  id: 'questionNumber',
+  folderName: 'question-number-3d-widget',
+  title: 'Question 94054 3D Emblem',
+  zipFilename: 'question-number-3d-widget.zip',
+  files: [
+    {
+      path: 'question-number-3d-widget/HOW_TO_USE_README.txt',
+      name: 'HOW_TO_USE_README.txt',
+      language: 'text',
+      description: 'Plain-text integration & sizing guide for any app or game.',
+      content: qnHowToUseTxtRaw,
+    },
+    {
+      path: 'question-number-3d-widget/README.md',
+      name: 'README.md',
+      language: 'markdown',
+      description: 'Quick-start integration guide for the 3D Question 94054 widget.',
+      content: qnReadmeRaw,
+    },
+    {
+      path: 'question-number-3d-widget/question-number-3d.js',
+      name: 'question-number-3d.js',
+      language: 'javascript',
+      description:
+        'Living Three.js 3D typography with glowing cyan neon circuits, cosmic nebula & HUD rings.',
+      content: qn3dJsRaw,
+    },
+    {
+      path: 'question-number-3d-widget/question-number-3d.d.ts',
+      name: 'question-number-3d.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createQuestionNumber3DWidget.',
+      content: qn3dDtsRaw,
+    },
+    {
+      path: 'question-number-3d-widget/QuestionNumber3DWidget.tsx',
+      name: 'QuestionNumber3DWidget.tsx',
+      language: 'tsx',
+      description: 'Drop-in React wrapper accepting title, number, motionMode & speed props.',
+      content: qnReactWrapperRaw,
+    },
+    {
+      path: 'question-number-3d-widget/question-number-image-widget.js',
+      name: 'question-number-image-widget.js',
+      language: 'javascript',
+      description:
+        'Zero-dependency 2.5D animated image widget using question-number-badge.jfif.',
+      content: qnImageWidgetRaw,
+    },
+    {
+      path: 'question-number-3d-widget/question-number-image-widget.d.ts',
+      name: 'question-number-image-widget.d.ts',
+      language: 'typescript',
+      description: 'TypeScript declarations for createQuestionNumberImageWidget.',
+      content: qnImageWidgetDtsRaw,
+    },
+    {
+      path: 'question-number-3d-widget/question-number-sizing.js',
+      name: 'question-number-sizing.js',
+      language: 'javascript',
+      description: 'Dedicated sizing code file for making this 3D smaller or bigger.',
+      content: qnSizingJsRaw,
+    },
+    {
+      path: 'question-number-3d-widget/question-number-sizing.d.ts',
+      name: 'question-number-sizing.d.ts',
+      language: 'typescript',
+      description: 'TypeScript types for question-number-sizing.js.',
+      content: qnSizingDtsRaw,
+    },
+    {
+      path: 'question-number-3d-widget/example.html',
+      name: 'example.html',
+      language: 'html',
+      description: 'Runnable standalone HTML demo with motion presets & sizing buttons.',
+      content: qnExampleHtmlRaw,
+    },
+    {
+      path: 'question-number-3d-widget/assets/question-number-badge.jfif',
+      name: 'assets/question-number-badge.jfif',
+      language: 'image',
+      description: 'Original 3D Question 94054 image asset.',
+      assetUrl: QUESTION_NUMBER_BADGE_IMAGE_URL,
+    },
   ],
 };
 
@@ -1321,6 +1527,8 @@ export const VOLUME_PACKAGE: WidgetPackageBundle = {
 };
 
 export const WIDGET_PACKAGES: Record<WidgetPackageId, WidgetPackageBundle> = {
+  historyWord: HISTORY_WORD_PACKAGE,
+  questionNumber: QUESTION_NUMBER_PACKAGE,
   arenaIntro: ARENA_INTRO_PACKAGE,
   sgssIntro: SGSS_INTRO_PACKAGE,
   triviaSounds: TRIVIA_SOUNDS_PACKAGE,

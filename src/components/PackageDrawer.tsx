@@ -83,6 +83,8 @@ export function PackageDrawer({
             <div className="flex max-w-[54vw] items-center gap-1 overflow-x-auto rounded-lg bg-slate-800/90 p-1">
               {(
                 [
+                  { id: 'historyWord', label: 'history-word' },
+                  { id: 'questionNumber', label: 'question-number' },
                   { id: 'arenaIntro', label: 'arena-intro-video' },
                   { id: 'sgssIntro', label: 'sgss-intro-video' },
                   { id: 'triviaSounds', label: 'trivia-sounds' },

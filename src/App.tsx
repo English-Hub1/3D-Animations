@@ -100,6 +100,24 @@ import {
   createArenaLoadingImageWidget,
   type ArenaLoadingImageController,
 } from '../arena-loading-3d-widget/arena-loading-image-widget.js';
+import {
+  createQuestionNumber3DWidget,
+  type QuestionNumber3DController,
+  type QuestionNumberMotionMode,
+} from '../question-number-3d-widget/question-number-3d.js';
+import {
+  createQuestionNumberImageWidget,
+  type QuestionNumberImageController,
+} from '../question-number-3d-widget/question-number-image-widget.js';
+import {
+  createHistoryWord3DWidget,
+  type HistoryWord3DController,
+  type HistoryWordMotionMode,
+} from '../history-word-3d-widget/history-word-3d.js';
+import {
+  createHistoryWordImageWidget,
+  type HistoryWordImageController,
+} from '../history-word-3d-widget/history-word-image-widget.js';
 import { PackageDrawer } from './components/PackageDrawer';
 import { TriviaSoundsStudio } from './components/TriviaSoundsStudio';
 import { SgssIntroVideoStudio } from './components/SgssIntroVideoStudio';
@@ -118,7 +136,9 @@ import type {
 import {
   ARENA_LOADING_BADGE_IMAGE_URL,
   downloadWidgetFolderZip,
+  HISTORY_WORD_BADGE_IMAGE_URL,
   MUSIC_BADGE_IMAGE_URL,
+  QUESTION_NUMBER_BADGE_IMAGE_URL,
   SGSS_BADGE_IMAGE_URL,
   SUPPORT_BADGE_IMAGE_URL,
   TRIVIA_CHALLENGE_BADGE_IMAGE_URL,
@@ -187,8 +207,24 @@ const ARENA_LOADING_MOTIONS: { id: ArenaLoadingMotionMode; label: string }[] = [
   { id: 'tilt', label: 'Tilt' },
 ];
 
+const QUESTION_MOTIONS: { id: QuestionNumberMotionMode; label: string }[] = [
+  { id: 'nebula', label: 'Nebula' },
+  { id: 'pulse', label: 'Pulse' },
+  { id: 'wave', label: 'Wave' },
+  { id: 'orbit', label: 'Orbit' },
+  { id: 'tilt', label: 'Tilt' },
+];
+
+const HISTORY_MOTIONS: { id: HistoryWordMotionMode; label: string }[] = [
+  { id: 'nebula', label: 'Nebula' },
+  { id: 'pulse', label: 'Pulse' },
+  { id: 'wave', label: 'Wave' },
+  { id: 'orbit', label: 'Orbit' },
+  { id: 'tilt', label: 'Tilt' },
+];
+
 export default function App() {
-  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('arenaIntro');
+  const [activeWidget, setActiveWidget] = useState<WidgetPackageId>('historyWord');
   const [viewMode, setViewMode] = useState<ViewMode>('3d');
 
   // Merged Arena Intro Video state
@@ -300,10 +336,27 @@ export default function App() {
   const [arenaShowProgress, setArenaShowProgress] = useState<boolean>(false);
   const [arenaProgress, setArenaProgress] = useState<number>(64);
 
+  // Question 94054 3D state
+  const [questionTitle, setQuestionTitle] = useState<string>('Question');
+  const [questionNumberText, setQuestionNumberText] = useState<string>('94054');
+  const [questionMotion, setQuestionMotion] = useState<QuestionNumberMotionMode>('nebula');
+  const [questionSpeed, setQuestionSpeed] = useState<number>(1.0);
+  const [questionIntensity, setQuestionIntensity] = useState<number>(1.0);
+  const [questionScale, setQuestionScale] = useState<number>(1.0);
+  const [lastQuestionChar, setLastQuestionChar] = useState<string | null>(null);
+
+  // History Word 3D state
+  const [historyWordText, setHistoryWordText] = useState<string>('History');
+  const [historyMotion, setHistoryMotion] = useState<HistoryWordMotionMode>('nebula');
+  const [historySpeed, setHistorySpeed] = useState<number>(1.0);
+  const [historyIntensity, setHistoryIntensity] = useState<number>(1.0);
+  const [historyScale, setHistoryScale] = useState<number>(1.0);
+  const [lastHistoryChar, setLastHistoryChar] = useState<string | null>(null);
+
   // Shared UI state
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [packageOpen, setPackageOpen] = useState<boolean>(false);
-  const [packageDrawerTarget, setPackageDrawerTarget] = useState<WidgetPackageId>('triviaSounds');
+  const [packageDrawerTarget, setPackageDrawerTarget] = useState<WidgetPackageId>('historyWord');
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -312,6 +365,10 @@ export default function App() {
   const imageMountRef = useRef<HTMLDivElement | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
+  const historyWidgetRef = useRef<HistoryWord3DController | null>(null);
+  const historyImageRef = useRef<HistoryWordImageController | null>(null);
+  const questionWidgetRef = useRef<QuestionNumber3DController | null>(null);
+  const questionImageRef = useRef<QuestionNumberImageController | null>(null);
   const volumeWidgetRef = useRef<Volume3DController | null>(null);
   const volumeImageRef = useRef<ImageVolumeController | null>(null);
   const sgssWidgetRef = useRef<SgssSongs3DController | null>(null);
@@ -337,6 +394,8 @@ export default function App() {
   zoomLevelRef.current = zoomLevel;
 
   const isDarkTheme =
+    activeWidget === 'historyWord' ||
+    activeWidget === 'questionNumber' ||
     activeWidget === 'arenaIntro' ||
     activeWidget === 'sgssIntro' ||
     activeWidget === 'triviaSounds' ||
@@ -361,6 +420,53 @@ export default function App() {
     if (!mount) return;
 
     setContextLost(false);
+
+    if (activeWidget === 'historyWord') {
+      const hController = createHistoryWord3DWidget(mount, {
+        word: historyWordText,
+        motionMode: historyMotion,
+        speed: historySpeed,
+        intensity: historyIntensity,
+        background: '#050812',
+        showStudioFloor: true,
+        enableOrbit: true,
+        enableSoundFeedback: true,
+        masterVolume: volumeRef.current,
+        onCharClick: (ch) => setLastHistoryChar(ch),
+        onContextLost: (lost) => setContextLost(lost),
+      });
+      historyWidgetRef.current = hController;
+
+      return () => {
+        hController.destroy();
+        historyWidgetRef.current = null;
+        setLastHistoryChar(null);
+      };
+    }
+
+    if (activeWidget === 'questionNumber') {
+      const qController = createQuestionNumber3DWidget(mount, {
+        title: questionTitle,
+        number: questionNumberText,
+        motionMode: questionMotion,
+        speed: questionSpeed,
+        intensity: questionIntensity,
+        background: '#050812',
+        showStudioFloor: true,
+        enableOrbit: true,
+        enableSoundFeedback: true,
+        masterVolume: volumeRef.current,
+        onCharClick: (ch) => setLastQuestionChar(ch),
+        onContextLost: (lost) => setContextLost(lost),
+      });
+      questionWidgetRef.current = qController;
+
+      return () => {
+        qController.destroy();
+        questionWidgetRef.current = null;
+        setLastQuestionChar(null);
+      };
+    }
 
     if (activeWidget === 'arenaLoading') {
       const aController = createArenaLoading3DWidget(mount, {
@@ -583,6 +689,38 @@ export default function App() {
       return;
     const mount = imageMountRef.current;
     if (!mount) return;
+
+    if (activeWidget === 'historyWord') {
+      const hImgCtrl = createHistoryWordImageWidget(mount, {
+        imageSrc: HISTORY_WORD_BADGE_IMAGE_URL,
+        motionMode: historyMotion,
+        speed: historySpeed,
+        intensity: historyIntensity,
+        masterVolume: volumeRef.current,
+        enableSoundFeedback: true,
+      });
+      historyImageRef.current = hImgCtrl;
+      return () => {
+        hImgCtrl.destroy();
+        historyImageRef.current = null;
+      };
+    }
+
+    if (activeWidget === 'questionNumber') {
+      const qImgCtrl = createQuestionNumberImageWidget(mount, {
+        imageSrc: QUESTION_NUMBER_BADGE_IMAGE_URL,
+        motionMode: questionMotion,
+        speed: questionSpeed,
+        intensity: questionIntensity,
+        masterVolume: volumeRef.current,
+        enableSoundFeedback: true,
+      });
+      questionImageRef.current = qImgCtrl;
+      return () => {
+        qImgCtrl.destroy();
+        questionImageRef.current = null;
+      };
+    }
 
     if (activeWidget === 'arenaLoading') {
       const aImgCtrl = createArenaLoadingImageWidget(mount, {
@@ -869,6 +1007,52 @@ export default function App() {
   }, [arenaShowProgress, arenaProgress]);
 
   useEffect(() => {
+    questionWidgetRef.current?.setMotionMode(questionMotion);
+    questionImageRef.current?.setMotionMode(questionMotion);
+  }, [questionMotion]);
+
+  useEffect(() => {
+    questionWidgetRef.current?.setSpeed(questionSpeed);
+    questionImageRef.current?.setSpeed(questionSpeed);
+  }, [questionSpeed]);
+
+  useEffect(() => {
+    questionWidgetRef.current?.setIntensity(questionIntensity);
+    questionImageRef.current?.setIntensity(questionIntensity);
+  }, [questionIntensity]);
+
+  useEffect(() => {
+    questionWidgetRef.current?.setTitle(questionTitle);
+  }, [questionTitle]);
+
+  useEffect(() => {
+    questionWidgetRef.current?.setNumber(questionNumberText);
+  }, [questionNumberText]);
+
+  useEffect(() => {
+    historyWidgetRef.current?.setMotionMode(historyMotion);
+    historyImageRef.current?.setMotionMode(historyMotion);
+  }, [historyMotion]);
+
+  useEffect(() => {
+    historyWidgetRef.current?.setSpeed(historySpeed);
+    historyImageRef.current?.setSpeed(historySpeed);
+  }, [historySpeed]);
+
+  useEffect(() => {
+    historyWidgetRef.current?.setIntensity(historyIntensity);
+    historyImageRef.current?.setIntensity(historyIntensity);
+  }, [historyIntensity]);
+
+  useEffect(() => {
+    historyWidgetRef.current?.setWord(historyWordText);
+  }, [historyWordText]);
+
+  useEffect(() => {
+    historyWidgetRef.current?.setMasterVolume(volume);
+    historyImageRef.current?.setMasterVolume(volume);
+    questionWidgetRef.current?.setMasterVolume(volume);
+    questionImageRef.current?.setMasterVolume(volume);
     sgssWidgetRef.current?.setMasterVolume(volume);
     sgssImageRef.current?.setMasterVolume(volume);
     supportWidgetRef.current?.setMasterVolume(volume);
@@ -986,6 +1170,8 @@ export default function App() {
   );
 
   const handleResetCamera = useCallback(() => {
+    historyWidgetRef.current?.resetCamera();
+    questionWidgetRef.current?.resetCamera();
     volumeWidgetRef.current?.resetCamera();
     sgssWidgetRef.current?.resetCamera();
     supportWidgetRef.current?.resetCamera();
@@ -1013,50 +1199,66 @@ export default function App() {
   );
 
   const activeFolderZipLabel =
-    activeWidget === 'arenaIntro'
-      ? 'Download Arena Intro (.zip)'
-      : activeWidget === 'sgssIntro'
-        ? 'Download Intro Video (.zip)'
-        : activeWidget === 'triviaSounds'
-          ? 'Download Trivia Sounds (.zip)'
-          : activeWidget === 'arenaLoading'
-            ? 'Download Arena Loading (.zip)'
-            : activeWidget === 'zoomControls'
-              ? 'Download Zoom 3D (.zip)'
-              : activeWidget === 'triviaRumble'
-                ? 'Download Rumble 3D (.zip)'
-                : activeWidget === 'triviaChallenge'
-                  ? 'Download Trivia Monitor (.zip)'
-                  : activeWidget === 'trivia'
-                    ? 'Download Trivia Folder (.zip)'
-                    : activeWidget === 'music'
-                      ? 'Download Music Folder (.zip)'
-                      : activeWidget === 'support'
-                        ? 'Download Support Folder (.zip)'
-                        : activeWidget === 'sgss'
-                          ? 'Download SGSS Folder (.zip)'
-                          : 'Download Volume Folder (.zip)';
+    activeWidget === 'historyWord'
+      ? 'Download History 3D (.zip)'
+      : activeWidget === 'questionNumber'
+        ? 'Download Question 3D (.zip)'
+      : activeWidget === 'arenaIntro'
+        ? 'Download Arena Intro (.zip)'
+        : activeWidget === 'sgssIntro'
+          ? 'Download Intro Video (.zip)'
+          : activeWidget === 'triviaSounds'
+            ? 'Download Trivia Sounds (.zip)'
+            : activeWidget === 'arenaLoading'
+              ? 'Download Arena Loading (.zip)'
+              : activeWidget === 'zoomControls'
+                ? 'Download Zoom 3D (.zip)'
+                : activeWidget === 'triviaRumble'
+                  ? 'Download Rumble 3D (.zip)'
+                  : activeWidget === 'triviaChallenge'
+                    ? 'Download Trivia Monitor (.zip)'
+                    : activeWidget === 'trivia'
+                      ? 'Download Trivia Folder (.zip)'
+                      : activeWidget === 'music'
+                        ? 'Download Music Folder (.zip)'
+                        : activeWidget === 'support'
+                          ? 'Download Support Folder (.zip)'
+                          : activeWidget === 'sgss'
+                            ? 'Download SGSS Folder (.zip)'
+                            : 'Download Volume Folder (.zip)';
 
   const fallbackImage =
-    activeWidget === 'arenaLoading'
-      ? ARENA_LOADING_BADGE_IMAGE_URL
-      : activeWidget === 'zoomControls'
-        ? ZOOM_CONTROLS_BADGE_IMAGE_URL
-        : activeWidget === 'triviaRumble'
-          ? TRIVIA_RUMBLE_BADGE_IMAGE_URL
-          : activeWidget === 'triviaChallenge'
-            ? TRIVIA_CHALLENGE_BADGE_IMAGE_URL
-            : activeWidget === 'music'
-              ? MUSIC_BADGE_IMAGE_URL
-              : activeWidget === 'support'
-                ? SUPPORT_BADGE_IMAGE_URL
-                : activeWidget === 'sgss'
-                  ? SGSS_BADGE_IMAGE_URL
-                  : VOLUME_BADGE_IMAGE_URL;
+    activeWidget === 'historyWord'
+      ? HISTORY_WORD_BADGE_IMAGE_URL
+      : activeWidget === 'questionNumber'
+        ? QUESTION_NUMBER_BADGE_IMAGE_URL
+      : activeWidget === 'arenaLoading'
+        ? ARENA_LOADING_BADGE_IMAGE_URL
+        : activeWidget === 'zoomControls'
+          ? ZOOM_CONTROLS_BADGE_IMAGE_URL
+          : activeWidget === 'triviaRumble'
+            ? TRIVIA_RUMBLE_BADGE_IMAGE_URL
+            : activeWidget === 'triviaChallenge'
+              ? TRIVIA_CHALLENGE_BADGE_IMAGE_URL
+              : activeWidget === 'music'
+                ? MUSIC_BADGE_IMAGE_URL
+                : activeWidget === 'support'
+                  ? SUPPORT_BADGE_IMAGE_URL
+                  : activeWidget === 'sgss'
+                    ? SGSS_BADGE_IMAGE_URL
+                    : VOLUME_BADGE_IMAGE_URL;
 
   const hoverInstruction =
-    activeWidget === 'arenaIntro'
-      ? '6.5s Merged Intro Video: TRIVIA RUMBLE ELITE Pops Up First (Top) -> Connecting to the Arena Enters After (Bottom) · Test Phone & Desktop sizing below'
+    activeWidget === 'historyWord'
+      ? lastHistoryChar
+        ? `Charged "${lastHistoryChar}" cyan circuit surge · Click any letter or drag to orbit`
+        : 'Click any 3D letter for cyan circuit surge · Drag to orbit · Edit word & size below'
+      : activeWidget === 'questionNumber'
+        ? lastQuestionChar
+          ? `Charged "${lastQuestionChar}" cyan circuit surge · Click any letter/digit or drag to orbit`
+          : 'Click any 3D letter or digit for cyan circuit surge · Drag to orbit · Edit title, number & size below'
+      : activeWidget === 'arenaIntro'
+        ? '6.5s Merged Intro Video: TRIVIA RUMBLE ELITE Pops Up First (Top) -> Connecting to the Arena Enters After (Bottom) · Test Phone & Desktop sizing below'
       : activeWidget === 'sgssIntro'
         ? '6.0s Intro Video: Living Studio -> Push-In (3.0s) -> Wavy Clear -> SGSS Reveal · Test Portrait Phone & Landscape Desktop sizing below'
       : activeWidget === 'triviaSounds'
@@ -1128,6 +1330,8 @@ export default function App() {
         >
           {(
             [
+              { id: 'historyWord', label: 'History 3D' },
+              { id: 'questionNumber', label: 'Question 3D' },
               { id: 'arenaIntro', label: 'Arena Intro' },
               { id: 'sgssIntro', label: 'Intro Video' },
               { id: 'triviaSounds', label: 'Trivia Sounds' },
@@ -1278,15 +1482,19 @@ export default function App() {
             <div
               className="flex h-full w-full items-center justify-center transition-transform duration-200"
               style={
-                activeWidget === 'arenaLoading'
-                  ? { transform: `scale(${arenaScale.toFixed(2)})` }
-                  : activeWidget === 'zoomControls'
-                    ? { transform: `scale(${zoomScale.toFixed(2)})` }
-                    : activeWidget === 'triviaRumble'
-                      ? { transform: `scale(${rumbleScale.toFixed(2)})` }
-                      : activeWidget === 'triviaChallenge'
-                        ? { transform: `scale(${challengeScale.toFixed(2)})` }
-                        : undefined
+                activeWidget === 'historyWord'
+                  ? { transform: `scale(${historyScale.toFixed(2)})` }
+                  : activeWidget === 'questionNumber'
+                    ? { transform: `scale(${questionScale.toFixed(2)})` }
+                    : activeWidget === 'arenaLoading'
+                      ? { transform: `scale(${arenaScale.toFixed(2)})` }
+                      : activeWidget === 'zoomControls'
+                        ? { transform: `scale(${zoomScale.toFixed(2)})` }
+                        : activeWidget === 'triviaRumble'
+                          ? { transform: `scale(${rumbleScale.toFixed(2)})` }
+                          : activeWidget === 'triviaChallenge'
+                            ? { transform: `scale(${challengeScale.toFixed(2)})` }
+                            : undefined
               }
             >
               <div
@@ -1302,15 +1510,19 @@ export default function App() {
               ref={imageMountRef}
               className="h-full w-full max-w-3xl transition-transform duration-200"
               style={
-                activeWidget === 'arenaLoading'
-                  ? { transform: `scale(${arenaScale.toFixed(2)})` }
-                  : activeWidget === 'zoomControls'
-                    ? { transform: `scale(${zoomScale.toFixed(2)})` }
-                    : activeWidget === 'triviaRumble'
-                      ? { transform: `scale(${rumbleScale.toFixed(2)})` }
-                      : activeWidget === 'triviaChallenge'
-                        ? { transform: `scale(${challengeScale.toFixed(2)})` }
-                        : undefined
+                activeWidget === 'historyWord'
+                  ? { transform: `scale(${historyScale.toFixed(2)})` }
+                  : activeWidget === 'questionNumber'
+                    ? { transform: `scale(${questionScale.toFixed(2)})` }
+                    : activeWidget === 'arenaLoading'
+                      ? { transform: `scale(${arenaScale.toFixed(2)})` }
+                      : activeWidget === 'zoomControls'
+                        ? { transform: `scale(${zoomScale.toFixed(2)})` }
+                        : activeWidget === 'triviaRumble'
+                          ? { transform: `scale(${rumbleScale.toFixed(2)})` }
+                          : activeWidget === 'triviaChallenge'
+                            ? { transform: `scale(${challengeScale.toFixed(2)})` }
+                            : undefined
               }
             />
           </div>
@@ -1319,6 +1531,24 @@ export default function App() {
         {/* Mobile Mode Switch Strip */}
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 lg:hidden">
           <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-[#12161f]/95 p-1 text-xs text-slate-200 border border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveWidget('historyWord')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'historyWord' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              History 3D
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveWidget('questionNumber')}
+              className={`rounded-md px-2.5 py-1 whitespace-nowrap ${
+                activeWidget === 'questionNumber' ? 'bg-sky-500 text-slate-950 font-semibold' : ''
+              }`}
+            >
+              Question 3D
+            </button>
             <button
               type="button"
               onClick={() => setActiveWidget('arenaIntro')}
@@ -1451,25 +1681,51 @@ export default function App() {
           >
             {viewMode === '3d'
               ? hoverInstruction
-              : activeWidget === 'arenaLoading'
-                ? 'Move pointer for 3D parallax · Click emblem for cyan energy surge · Resize below'
-                : activeWidget === 'zoomControls'
-                  ? 'Click left (i+ to Zoom In or right (i- to Zoom Out · Move pointer for 3D parallax'
-                  : activeWidget === 'triviaRumble'
-                    ? 'Move pointer for 3D parallax · Click image for blue-flame flare · Resize below'
-                    : activeWidget === 'triviaChallenge'
-                      ? 'Move pointer for 3D parallax · Click monitor for chime & bounce · Resize below'
-                      : activeWidget === 'trivia'
-                        ? 'Switch Correct / Incorrect or entrance motion below to test the 2.5D card'
-                        : activeWidget === 'volume'
-                          ? 'Click main speaker (+10%), wave arcs (35/70/100%), or small speaker (-10%)'
-                          : activeWidget === 'music'
-                            ? 'Play Demo Song or load an audio track · Image speed & glow scale with loudness'
-                            : 'Move pointer for 3D parallax · Click badge for harmonic bounce'}
+              : activeWidget === 'historyWord'
+                ? 'Move pointer for 3D parallax · Click image for cyan circuit surge · Resize below'
+                : activeWidget === 'questionNumber'
+                  ? 'Move pointer for 3D parallax · Click image for cyan circuit surge · Resize below'
+                  : activeWidget === 'arenaLoading'
+                    ? 'Move pointer for 3D parallax · Click emblem for cyan energy surge · Resize below'
+                    : activeWidget === 'zoomControls'
+                      ? 'Click left (i+ to Zoom In or right (i- to Zoom Out · Move pointer for 3D parallax'
+                      : activeWidget === 'triviaRumble'
+                        ? 'Move pointer for 3D parallax · Click image for blue-flame flare · Resize below'
+                        : activeWidget === 'triviaChallenge'
+                          ? 'Move pointer for 3D parallax · Click monitor for chime & bounce · Resize below'
+                          : activeWidget === 'trivia'
+                            ? 'Switch Correct / Incorrect or entrance motion below to test the 2.5D card'
+                            : activeWidget === 'volume'
+                              ? 'Click main speaker (+10%), wave arcs (35/70/100%), or small speaker (-10%)'
+                              : activeWidget === 'music'
+                                ? 'Play Demo Song or load an audio track · Image speed & glow scale with loudness'
+                                : 'Move pointer for 3D parallax · Click badge for harmonic bounce'}
           </div>
 
           <div className="rounded-xl border border-white/10 bg-[#12161f]/95 px-4 py-2.5 text-right text-white shadow-md">
-            {activeWidget === 'arenaIntro' ? (
+            {activeWidget === 'historyWord' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  {historyWordText || 'History'} 3D · {formatTitleCase(historyMotion)}
+                </div>
+                <div className="font-mono text-base font-semibold tracking-tight text-sky-400 tabular-nums">
+                  {lastHistoryChar
+                    ? `Charged "${lastHistoryChar}" · Size ${Math.round(historyScale * 100)}%`
+                    : `Live · Size ${Math.round(historyScale * 100)}%`}
+                </div>
+              </>
+            ) : activeWidget === 'questionNumber' ? (
+              <>
+                <div className="text-[11px] font-medium text-slate-400">
+                  {questionTitle || 'Question'} 3D · {formatTitleCase(questionMotion)}
+                </div>
+                <div className="font-mono text-base font-semibold tracking-tight text-sky-400 tabular-nums">
+                  {lastQuestionChar
+                    ? `Charged "${lastQuestionChar}" · Size ${Math.round(questionScale * 100)}%`
+                    : `${questionNumberText || '94054'} · Size ${Math.round(questionScale * 100)}%`}
+                </div>
+              </>
+            ) : activeWidget === 'arenaIntro' ? (
               <>
                 <div className="text-[11px] font-medium text-slate-400">
                   Arena Intro Video ·{' '}
@@ -1649,7 +1905,366 @@ export default function App() {
             </button>
           </div>
 
-          {activeWidget === 'arenaIntro' ? (
+          {activeWidget === 'historyWord' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="History 3D motion presets"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    {HISTORY_MOTIONS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setHistoryMotion(m.id)}
+                        className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          historyMotion === m.id
+                            ? 'bg-sky-500 text-slate-950 font-semibold'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHistoryScale((s) => Math.max(0.5, Number((s - 0.15).toFixed(2))))
+                      }
+                      title="Make smaller (history-word-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Minus className="h-3 w-3" aria-hidden="true" />
+                      Smaller
+                    </button>
+                    <span className="px-1.5 font-mono text-xs text-sky-400 tabular-nums">
+                      {Math.round(historyScale * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHistoryScale((s) => Math.min(1.45, Number((s + 0.15).toFixed(2))))
+                      }
+                      title="Make bigger (history-word-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                      Bigger
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    role="group"
+                    aria-label="Render mode"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('3d')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === '3d'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      3D WebGL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('image')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === 'image'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      2.5D Image
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      historyWidgetRef.current?.pulse();
+                      historyImageRef.current?.pulse();
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    Cyan Surge
+                  </button>
+
+                  {viewMode === '3d' && (
+                    <button
+                      type="button"
+                      onClick={handleResetCamera}
+                      title="Reset 3D camera angle"
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reset View
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 border-t border-white/10 pt-2.5">
+                <label className="flex flex-[1.2] items-center gap-2 min-w-[170px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Word
+                  </span>
+                  <input
+                    type="text"
+                    value={historyWordText}
+                    onChange={(e) => setHistoryWordText(e.target.value)}
+                    placeholder="History"
+                    className="h-8 w-full rounded-lg border border-white/10 bg-slate-800/90 px-2.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                  />
+                </label>
+
+                <div className="flex flex-1 items-center gap-2.5 min-w-[160px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Speed
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.6}
+                    step={0.1}
+                    value={historySpeed}
+                    aria-label="History 3D motion speed"
+                    onChange={(e) => setHistorySpeed(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((historySpeed - 0.3) / 2.3) * 100}%, #334155 ${((historySpeed - 0.3) / 2.3) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {historySpeed.toFixed(1)}x
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center gap-2.5 min-w-[160px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Intensity
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.0}
+                    step={0.1}
+                    value={historyIntensity}
+                    aria-label="History 3D motion intensity"
+                    onChange={(e) => setHistoryIntensity(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((historyIntensity - 0.3) / 1.7) * 100}%, #334155 ${((historyIntensity - 0.3) / 1.7) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {historyIntensity.toFixed(1)}x
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'questionNumber' ? (
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="Question 3D motion presets"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    {QUESTION_MOTIONS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setQuestionMotion(m.id)}
+                        className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          questionMotion === m.id
+                            ? 'bg-sky-500 text-slate-950 font-semibold'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-800/90 p-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuestionScale((s) => Math.max(0.5, Number((s - 0.15).toFixed(2))))
+                      }
+                      title="Make smaller (question-number-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Minus className="h-3 w-3" aria-hidden="true" />
+                      Smaller
+                    </button>
+                    <span className="px-1.5 font-mono text-xs text-sky-400 tabular-nums">
+                      {Math.round(questionScale * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuestionScale((s) => Math.min(1.45, Number((s + 0.15).toFixed(2))))
+                      }
+                      title="Make bigger (question-number-sizing.js)"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-200 hover:bg-slate-700 whitespace-nowrap"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                      Bigger
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div
+                    role="group"
+                    aria-label="Render mode"
+                    className="flex items-center gap-1 rounded-lg bg-slate-800/90 p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('3d')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === '3d'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      3D WebGL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('image')}
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        viewMode === 'image'
+                          ? 'bg-sky-500 text-slate-950 font-semibold'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      2.5D Image
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      questionWidgetRef.current?.pulse();
+                      questionImageRef.current?.pulse();
+                    }}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    Cyan Surge
+                  </button>
+
+                  {viewMode === '3d' && (
+                    <button
+                      type="button"
+                      onClick={handleResetCamera}
+                      title="Reset 3D camera angle"
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 whitespace-nowrap shrink-0"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      Reset View
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 border-t border-white/10 pt-2.5">
+                <label className="flex flex-[1.1] items-center gap-2 min-w-[150px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Title
+                  </span>
+                  <input
+                    type="text"
+                    value={questionTitle}
+                    onChange={(e) => setQuestionTitle(e.target.value)}
+                    placeholder="Question"
+                    className="h-8 w-full rounded-lg border border-white/10 bg-slate-800/90 px-2.5 text-xs text-white focus:border-sky-400 focus:outline-none"
+                  />
+                </label>
+
+                <label className="flex flex-1 items-center gap-2 min-w-[130px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Number
+                  </span>
+                  <input
+                    type="text"
+                    value={questionNumberText}
+                    onChange={(e) => setQuestionNumberText(e.target.value)}
+                    placeholder="94054"
+                    className="h-8 w-full rounded-lg border border-white/10 bg-slate-800/90 px-2.5 font-mono text-xs text-sky-300 focus:border-sky-400 focus:outline-none"
+                  />
+                </label>
+
+                <div className="flex flex-1 items-center gap-2.5 min-w-[150px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Speed
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.6}
+                    step={0.1}
+                    value={questionSpeed}
+                    aria-label="Question 3D motion speed"
+                    onChange={(e) => setQuestionSpeed(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((questionSpeed - 0.3) / 2.3) * 100}%, #334155 ${((questionSpeed - 0.3) / 2.3) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {questionSpeed.toFixed(1)}x
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center gap-2.5 min-w-[150px]">
+                  <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
+                    Intensity
+                  </span>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2.0}
+                    step={0.1}
+                    value={questionIntensity}
+                    aria-label="Question 3D motion intensity"
+                    onChange={(e) => setQuestionIntensity(Number(e.target.value))}
+                    className="studio-slider flex-1"
+                    style={{
+                      background: `linear-gradient(to right, #38bdf8 0%, #38bdf8 ${((questionIntensity - 0.3) / 1.7) * 100}%, #334155 ${((questionIntensity - 0.3) / 1.7) * 100}%, #334155 100%)`,
+                      height: '6px',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                  <span className="w-9 text-right font-mono text-xs text-sky-400 tabular-nums">
+                    {questionIntensity.toFixed(1)}x
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : activeWidget === 'arenaIntro' ? (
             <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12161f]/95 px-5 py-3.5 text-slate-100 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
